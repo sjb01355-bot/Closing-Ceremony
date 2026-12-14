@@ -650,3 +650,6 @@ body.spectator dialog h2 { font-size: clamp(1.5rem, 3.4vw, 3rem); }
   max-width: 100%;
   white-space: normal;
 }
+
+/* Keep tile text readable where a larger figure crosses the tile edge. */
+.board .tile-label { z-index: 3; }

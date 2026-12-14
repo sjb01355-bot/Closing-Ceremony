@@ -1,5 +1,5 @@
-  const rows = 8;
-  const columns = 12;
+  const rows = 10;
+  const columns = 17;
   const path = [
     ...Array.from({length: rows - 1}, (_, index) => [index + 1, 1]),
     ...Array.from({length: columns - 1}, (_, index) => [rows, index + 1]),
@@ -144,33 +144,36 @@
       place(label, x, y + (occupied ? height * .29 : 0));
       group.forEach((team, index) => {
         const grouped = group.length > 1;
-        const columns = Math.min(group.length, 3);
-        const upperRow = index < columns;
-        const twoRows = group.length > columns;
-        const rowSize = upperRow ? columns : group.length - columns;
-        const column = index % columns;
+        const chipColumns = Math.min(group.length, 3);
+        const upperRow = index < chipColumns;
+        const twoRows = group.length > chipColumns;
+        const rowSize = upperRow ? chipColumns : group.length - chipColumns;
+        const column = index % chipColumns;
         const chipSize = projection
           ? Math.min(width * .26, height * (twoRows ? .25 : .38))
           : Math.min(width * .24, height * (twoRows ? .245 : .35));
-        const pieceWidth = Math.min(width * .55, height * (projection ? .47 : .43));
+        const [row] = path[position];
+        const pieceWidth = Math.min(width * .77, height * (row === 1 ? .46 : .64), 76);
+        const pieceHeight = pieceWidth * (316 / 220);
+        const pieceX = x;
+        const pieceY = y - Math.min(height * .32, height / 2 - pieceHeight / 2 + (row === 1 ? 0 : height * .28));
         const offsetY = height * (twoRows ? (upperRow ? -.34 : -.08) : -.21);
         const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12;
         const isCurrent = team === state.turn && state.phase !== 'finished';
         const piece = pieces[team];
         piece.hidden = grouped;
         piece.style.width = pieceWidth + 'px';
-        place(piece, x + offsetX, y + offsetY);
+        place(piece, pieceX, pieceY);
         piece.classList.toggle('active', isCurrent);
         const marker = teamMarkers[team];
         marker.classList.toggle('marker-current', isCurrent);
         marker.style.setProperty('--chip-size', chipSize + 'px');
-        const badgeX = x + offsetX + (grouped ? 0 : pieceWidth * .55);
-        const badgeY = y + offsetY - (grouped ? 0 : pieceWidth * .24);
-        place(marker, badgeX, badgeY);
+        const badgeOffset = Math.min(width / 2 - chipSize / 2, pieceWidth * .57);
+        place(marker, x + (grouped ? offsetX : badgeOffset), grouped ? y + offsetY : pieceY);
         if (team === state.turn) {
           activeHalo.hidden = !isCurrent || grouped;
           activeHalo.style.width = pieceWidth * 1.16 + 'px';
-          place(activeHalo, x + offsetX, y + offsetY + pieceWidth * .58);
+          place(activeHalo, pieceX, pieceY + pieceHeight * .4);
         }
       });
     });
@@ -341,7 +344,7 @@
     state.phase = 'done';
     if (type === 'reset') {
       state.teams[team].position = positions[team] = 0;
-      record(teamName(team) + ' · 35번 처음으로 · ★ 출발 칸으로 이동');
+      record(teamName(team) + ' · ' + target + '번 처음으로 · ★ 출발 칸으로 이동');
     } else if (type === 'island') {
       state.teams[team].skip = true;
       record(teamName(team) + ' · 무인도 · 다음 차례 1회 쉼');
@@ -804,7 +807,7 @@
     if (action === 'edit') {
       showCard({icon:'🛠️',title:'팀 위치·차례 수정',
         fields:[field('이동할 팀','team',teamOptions,state.turn),
-          input('이동할 칸 · ★는 0','position',{type:'number',min:0,max:35,value:positions[state.turn]}),
+          input('이동할 칸 · ★는 0','position',{type:'number',min:0,max:boardTiles.length - 1,value:positions[state.turn]}),
           field('현재 차례','turn',teamOptions,state.turn)],
         apply:values => {
           checkpoint('turn');

@@ -1,4 +1,4 @@
-const partyStorage = 'yangjangbok-party-board-v2';
+const partyStorage = 'yangjangbok-party-board-50-v2';
 
 function readParty() {
   try {

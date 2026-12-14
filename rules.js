@@ -12,12 +12,11 @@ const tileTypes = {
 
 const boardTiles = [
   'start',
-  'mission', 'versus', 'mission', 'event', 'mission', 'rest',
-  'mission', 'random', 'versus', 'mission', 'event', 'rest',
-  'mission', 'versus', 'mission', 'mission', 'event', 'island',
-  'mission', 'event', 'mission', 'versus', 'rest', 'mission',
-  'versus', 'mission', 'random', 'event', 'mission', 'versus',
-  'mission', 'rest', 'mission', 'mission', 'reset'
+  'mission', 'versus', 'mission', 'event', 'mission', 'rest', 'mission', 'random', 'versus', 'mission',
+  'event', 'mission', 'versus', 'mission', 'mission', 'rest', 'event', 'mission', 'versus', 'mission',
+  'random', 'mission', 'event', 'mission', 'island', 'versus', 'mission', 'rest', 'mission', 'event',
+  'mission', 'versus', 'mission', 'random', 'mission', 'event', 'rest', 'mission', 'versus', 'mission',
+  'event', 'mission', 'versus', 'mission', 'rest', 'event', 'mission', 'mission', 'reset',
 ];
 
 function newParty(settings = {music: 0, sound: 45, muted: false}) {
