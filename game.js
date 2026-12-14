@@ -320,7 +320,8 @@
     moving = true;
     skipAnimation = false;
     const team = state.turn;
-    const target = Math.min(path.length, positions[team] + value);
+    const rollOrigin = positions[team];
+    const target = Math.min(path.length, rollOrigin + value);
     render();
     if (!reduceMotion.matches) {
       showDice(null, team);
@@ -351,7 +352,7 @@
       state.pending = {type: 'island'};
       state.phase = 'pending';
     } else if (['mission','versus','event','random'].includes(type)) {
-      state.pending = {type};
+      state.pending = {type, rollOrigin};
       state.phase = 'pending';
     }
     persist();
@@ -365,6 +366,7 @@
     label.textContent = labelText;
     const select = document.createElement('select');
     select.name = name;
+    select.required = true;
     for (const [value, text] of values) {
       const option = new Option(text, value);
       select.add(option);
@@ -438,6 +440,20 @@
     persist();
     render();
     next.focus();
+  }
+
+  function returnToRollOrigin(message) {
+    const team = state.turn;
+    const previousMove = history.findLast(entry => entry.kind === 'move');
+    const origin = state.pending.rollOrigin ??
+      previousMove?.state.teams[team].position;
+    if (!Number.isInteger(origin) || origin < 0 || origin >= path.length) {
+      settleTile(message + ' · 주사위 전 위치를 찾을 수 없음', true);
+      return;
+    }
+    state.teams[team].position = positions[team] = origin;
+    const location = origin === 0 ? '★ 출발 칸' : origin + '번 칸';
+    settleTile(message + ' · 주사위 전 위치(' + location + ')로 돌아감', true);
   }
 
   function stepBack(team) {
@@ -632,8 +648,7 @@
         fields:[field('미션 결과','outcome',[['pass','성공'],['fail','실패']])],
         confirm:'결과 반영', apply:values => {
           if (values.get('outcome') === 'fail') {
-            stepBack(state.turn);
-            settleTile(title + ' 실패 · 한 칸 뒤로', true);
+            returnToRollOrigin(title + ' 실패');
           } else settleTile(title + ' 성공', true);
         }, onCancel:() => settleTile('미션 건너뜀')});
       return;
@@ -657,7 +672,14 @@
           }, onCancel:() => settleTile('VS 건너뜀')});
       } else {
         showCard({icon:'⚔️', title, description:teamName(state.turn) + ' vs ' + teamName(pending.opponent) + ' · ' + instructions,
-          fields:[versusBanner(pending.opponent)], confirm:'대결 완료', apply:() => settleTile(teamName(pending.opponent) + '과 ' + title + ' 완료', true),
+          fields:[versusBanner(pending.opponent),
+            field(teamName(state.turn) + ' 대결 결과','outcome',[['','결과 선택'],['win','승리'],['lose','패배']])],
+          confirm:'결과 반영', apply:values => {
+            const outcome = values.get('outcome');
+            if (!outcome) { showPending(); return; }
+            if (outcome === 'lose') returnToRollOrigin(title + ' 패배');
+            else settleTile(title + ' 승리', true);
+          },
           onCancel:() => settleTile('VS 건너뜀')});
       }
       return;
