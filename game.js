@@ -115,6 +115,7 @@
   });
 
   function renderBoard() {
+    const projection = document.body.matches('.spectator, .expanded') || Boolean(document.fullscreenElement);
     cells.forEach((cell, index) => {
       cell.classList.toggle('current', positions[state.turn] === index);
     });
@@ -128,7 +129,8 @@
       const { x, y, width, height } = tileGeometry[position];
       const label = labels[position];
       label.classList.toggle('occupied', group.length > 0);
-      place(label, x, y + (group.length ? height * .29 : 0));
+      const labelOffset = projection ? .33 : .29;
+      place(label, x, y + (group.length ? height * labelOffset : 0));
       group.forEach((team, index) => {
         const grouped = group.length > 1;
         const columns = Math.min(group.length, 3);
@@ -138,9 +140,11 @@
         const column = index % columns;
         const tile = cells[position];
         const slope = (tile.offsetWidth - tile.offsetHeight) / (tile.offsetWidth + tile.offsetHeight);
-        const chipSize = Math.min(width * .2, height * (twoRows ? .27 : .32));
-        const pieceWidth = height * .38;
-        const offsetY = height * (twoRows ? (upperRow ? -.25 : .035) : -.12);
+        const chipSize = projection
+          ? Math.min(width * .205, height * (twoRows ? .31 : .38))
+          : Math.min(width * .2, height * (twoRows ? .27 : .32));
+        const pieceWidth = height * (projection ? .48 : .38);
+        const offsetY = height * (twoRows ? (upperRow ? -.25 : (projection ? .07 : .035)) : -.12);
         const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12 + offsetY * slope * 1.5;
         const isCurrent = team === state.turn && state.phase !== 'finished';
         const piece = pieces[team];
@@ -854,11 +858,13 @@
     const enabled = document.body.classList.toggle('spectator');
     $('screen').setAttribute('aria-pressed', String(enabled));
     $('screen').textContent = enabled ? '진행자 모드' : '송출 모드';
+    measureTiles();
   });
   function updateFullscreen() {
     const full = Boolean(document.fullscreenElement) || document.body.classList.contains('expanded');
     $('fullscreen').textContent = full ? '전체 화면 해제' : '전체 화면';
     $('fullscreen').setAttribute('aria-pressed', String(full));
+    measureTiles();
   }
 
   $('fullscreen').addEventListener('click', async () => {

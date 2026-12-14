@@ -570,4 +570,66 @@ dialog summary { cursor: pointer; font-weight: 800; }
 @media (prefers-reduced-motion: no-preference) {
   .dice-rolling { animation: dice-spin 1.15s cubic-bezier(.2,.75,.25,1) both; }
 }
+
+/* Use the whole viewport for a projected board while keeping mode controls reachable. */
+body.spectator {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+body.spectator header {
+  width: 100%;
+  max-width: none;
+  padding: 4px 10px;
+}
+body.spectator header button { min-height: 36px; }
+body.spectator main,
+:is(html:fullscreen body, body.expanded).spectator main {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+body.spectator aside,
+:is(html:fullscreen body, body.expanded).spectator aside { display: none; }
+body.spectator .board {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  container-type: size;
+  border: 0;
+  border-radius: 0;
+}
+body.spectator .board::before { display: none; }
+:is(body.spectator, body.expanded, html:fullscreen body) .plane {
+  grid-template:
+    2.4fr repeat(calc(var(--rows) - 2), 1fr) 2.4fr /
+    2.4fr repeat(calc(var(--columns) - 2), 1fr) 2.4fr;
+}
+body.spectator .plane { width: min(69cqw, 100cqh); }
+@container (aspect-ratio > 1.64) {
+  body.spectator .plane {
+    width: min(55cqw, 100cqh);
+    transform: translate(-50%, -50%) matrix(.89, .46, -.89, .46, 0, 0);
+  }
+}
+:is(body.spectator, body.expanded, html:fullscreen body) .tile-label {
+  font-size: clamp(.65rem, min(2.1cqw, 3.1cqh), 2.3rem);
+  color: #172237;
+}
+:is(body.spectator, body.expanded, html:fullscreen body) .tile-label.occupied {
+  display: flex;
+  gap: .27em;
+  align-items: baseline;
+  font-size: clamp(.53rem, min(1.75cqw, 2.5cqh), 1.85rem);
+}
+:is(body.spectator, body.expanded, html:fullscreen body) .tile-label small { font-size: .68em; }
+body.spectator #landing { font-size: clamp(.7rem, min(2cqw, 3.15cqh), 1.6rem); }
+body.spectator dialog { width: min(95vw, 860px); font-size: clamp(1.02rem, 2vw, 1.55rem); }
+body.spectator dialog h2 { font-size: clamp(1.5rem, 3.4vw, 3rem); }
 </style>
