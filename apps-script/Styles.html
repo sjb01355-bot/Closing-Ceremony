@@ -160,7 +160,7 @@
     transform: translate(-50%, -50%);
     filter: drop-shadow(0 .28cqw .24cqw #273b4d66);
     pointer-events: none;
-    transition: top 150ms ease-out, left 150ms ease-out;
+    transition: top 285ms ease-out, left 285ms ease-out;
   }
   .piece.active { z-index: 2; filter: drop-shadow(0 0 .45cqw #fff8bf) drop-shadow(0 .25cqw .2cqw #273b4d66); }
   .team-figure { position: relative; width: 30px; height: 43px; flex: none; }
@@ -208,7 +208,7 @@ progress { width: 84px; accent-color: #2274ad; }
   font-weight: 900;
   line-height: 1;
   pointer-events: none;
-  transition: top 150ms ease-out, left 150ms ease-out;
+  transition: top 285ms ease-out, left 285ms ease-out;
 }
 .piece.active { filter: drop-shadow(0 .25cqw .4cqw #ffd154); }
 .team-score { display: block; color: #1b4b69; font-size: .74rem; white-space: normal; }
@@ -315,7 +315,7 @@ dialog summary { cursor: pointer; font-weight: 800; }
   background: #ffcd5080;
   box-shadow: 0 0 .7cqw .18cqw #ffcc33;
   pointer-events: none;
-  transition: top 150ms ease-out, left 150ms ease-out;
+  transition: top 285ms ease-out, left 285ms ease-out;
 }
 .team-marker.marker-current {
   z-index: 5;
@@ -578,6 +578,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
 }
 .dice-rolling { display: grid; grid-template: 1fr / 1fr; color: #28508c; font-size: 1.55em; font-weight: 900; }
 @media (prefers-reduced-motion: no-preference) {
-  .dice-rolling { animation: dice-spin .58s cubic-bezier(.2,.75,.25,1) both; }
+  .dice-rolling { animation: dice-spin 1.15s cubic-bezier(.2,.75,.25,1) both; }
 }
 </style>

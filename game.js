@@ -268,10 +268,10 @@
           {translate:'0 -14px', scale:'.98 1.04', offset:.45},
           {translate:'0 0', scale:'1.12 .88', offset:.82},
           {translate:'0 0', scale:'1'}
-        ], {duration:160});
+        ], {duration:290});
         partyAudio.play('step');
       }
-      await beat(165);
+      await beat(310);
       if (destination === path.length && positions[team] === 0) break;
     }
     partyAudio.play('land');
@@ -308,11 +308,11 @@
     render();
     if (!reduceMotion.matches) {
       showDice(null, team);
-      await beat(590);
+      await beat(1150);
     }
     if (!skipAnimation) {
       showDice(value, team);
-      await beat(1100, true);
+      await beat(1850, true);
     }
     hideCue();
     await movePiece(team, target);
