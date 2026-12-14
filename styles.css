@@ -5,11 +5,6 @@
   font-weight: 400;
   font-display: swap;
 }
-  @font-face {
-    font-family: "Black Han Sans";
-    src: url("party-title.woff") format("woff");
-    font-display: swap;
-  }
   :root {
     font-family: "GoodChoice Jalnan", system-ui, "Noto Sans CJK KR", sans-serif;
     color: #143550;
@@ -96,25 +91,12 @@
     text-align: center;
     pointer-events: none;
   }
-  h1 {
-    margin: 0;
-    font-family: "Black Han Sans", "Noto Sans CJK KR", sans-serif;
-    font-size: clamp(1.3rem, 7.5cqw, 5.8rem);
-    font-weight: 400;
-    line-height: 1.16;
-    white-space: nowrap;
-  }
-  .title-word { display: inline-flex; gap: .10em; }
-  .title-letter {
-    display: inline-block;
-    color: var(--letter-color);
-    transform: rotate(var(--tilt));
-    paint-order: stroke fill;
-    -webkit-text-stroke: .048em #25364b;
-    filter: drop-shadow(0 .022em 0 #fff8e3)
-            drop-shadow(0 -.022em 0 #fff8e3)
-            drop-shadow(.022em 0 0 #fff8e3)
-            drop-shadow(-.022em 0 0 #fff8e3);
+  .center h1 { margin: 0; }
+  .party-heading {
+    display: block;
+    width: min(100%, 35cqw, 650px);
+    height: auto;
+    margin-inline: auto;
   }
   #landing {
     display: inline-block;
@@ -406,7 +388,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
   border-radius: 12px;
 }
 :is(html:fullscreen body, body.expanded) .center { width: min(58cqw, 76cqh); }
-:is(html:fullscreen body, body.expanded) h1 { font-size: clamp(1rem, min(7.5cqw, 10cqh), 7rem); }
 :is(html:fullscreen body, body.expanded) #landing { font-size: clamp(.62rem, min(1.65cqw, 3cqh), 1.25rem); }
 :is(html:fullscreen body, body.expanded) aside {
   align-self: stretch;
