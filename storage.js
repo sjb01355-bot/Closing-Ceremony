@@ -1,4 +1,4 @@
-const partyStorage = 'yangjangbok-party-v1';
+const partyStorage = 'yangjangbok-party-board-v2';
 
 function readParty() {
   try {
@@ -6,8 +6,8 @@ function readParty() {
     if(!raw) return {state: newParty(), history: [], error: ''};
     const value = JSON.parse(raw);
     const state = value.state;
-    if (state?.version !== 1 || state.teams?.length !== 6 ||
-        state.settings?.tiles?.length !== 30 || !Array.isArray(state.settings.events) ||
+    if (state?.version !== 2 || state.teams?.length !== 6 ||
+        !state.settings || state.order?.length !== 6 ||
         !['ready', 'pending', 'done', 'finished'].includes(state.phase) ||
         (state.phase === 'pending' && !state.pending)) throw Error('invalid data');
     return {state, history: Array.isArray(value.history) ? value.history : [], error: ''};

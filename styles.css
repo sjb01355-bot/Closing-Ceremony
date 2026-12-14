@@ -402,3 +402,14 @@ dialog summary { cursor: pointer; font-weight: 800; }
     url("party-decor-brick.webp") 7% 88% / 9% auto no-repeat,
     url("party-decor-mushroom.webp") 88% 86% / 12% auto no-repeat;
 }
+
+.tile-label { display: grid; gap: .12em; justify-items: center; line-height: .95; }
+.tile-label small { display: block; font-size: .73em; font-weight: 800; }
+#help { background: #e5f2ff; }
+#instructions { width: min(94vw, 760px); line-height: 1.55; }
+#instructions li { margin-block: .28em; }
+#instructions details { border: 1px solid #d5e0e7; border-radius: 8px; padding: .5em .8em; }
+#instructions summary { font-weight: 800; }
+.tile-guide { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; }
+.tile-guide dt { font-weight: 850; }
+.tile-guide dd { margin: 0; }
