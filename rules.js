@@ -1,3 +1,21 @@
+const defaultMiniGames = [
+  {title: '초성 퀴즈', description: '제시된 초성에 맞는 단어를 가장 먼저 맞혀요.'},
+  {title: '몸으로 말해요', description: '팀원이 몸짓으로 표현한 제시어를 맞혀요.'},
+  {title: '노래 한 소절', description: '짧게 들려주는 노래의 제목을 맞혀요.'},
+  {title: '기억력 챌린지', description: '잠깐 본 그림이나 물건을 최대한 많이 기억해요.'},
+  {title: '이구동성', description: '진행자의 질문에 팀원이 같은 답을 말하면 점수를 얻어요.'},
+  {title: '박수 리듬', description: '진행자가 들려준 리듬을 정확하게 따라 해요.'}
+];
+
+function miniGameKey(title) {
+  return title.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('ko');
+}
+
+function availableMiniGames(state) {
+  const played = new Set(state.playedMiniGames ?? []);
+  return (state.settings.miniGames ?? defaultMiniGames).filter(game => !played.has(miniGameKey(game.title)));
+}
+
 const tileTypes = {
   normal: ['일반', '', ''], coin: ['코인', '🪙', '#ffda72'],
   penalty: ['벌칙', '💣', '#f7a393'], event: ['이벤트', '❔', '#bcb6ff'],
@@ -27,9 +45,9 @@ function newParty(settings) {
   }
   return {
     version: 1, turn: 0, round: 1, phase: 'ready', pending: null,
-    bonus: 0, double: false, firstRoll: null, paused: false, started: false,
+    playedMiniGames: [], bonus: 0, double: false, firstRoll: null, paused: false, started: false,
     settings: settings ?? {
-      rounds: 4, chain: false, items: true, music: 0, sound: 45, muted: false, tiles,
+      rounds: 4, chain: false, items: true, miniGames: defaultMiniGames, music: 0, sound: 45, muted: false, tiles,
       events: eventDefaults.map(([id, title, description, , amount]) => ({id, title, description, amount, weight: 1}))
     },
     teams: Array.from({length: 6}, () => ({position: 0, stars: 0, coins: 0, items: [], shield: false})),

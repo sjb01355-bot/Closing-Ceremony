@@ -66,6 +66,13 @@
       <label>효과음<input name="sound" type="range" min="0" max="100"></label>
       <label><input name="muted" type="checkbox"> 음소거</label>
     </div>
+    <details>
+      <summary>미니게임 후보 목록</summary>
+      <label>한 줄에 하나씩 입력하세요. 설명은 | 뒤에 적을 수 있어요.
+        <textarea name="miniGames" rows="7" spellcheck="false" maxlength="12000"></textarea>
+      </label>
+      <p id="mini-pool-status"></p>
+    </details>
     <details><summary>특수 칸 배치</summary><div id="tile-settings" class="field-grid"></div></details>
     <details><summary>랜덤 이벤트 이름·설명·확률</summary><p>가중치 0인 이벤트는 추첨에서 제외됩니다.</p><div id="event-settings"></div></details>
     <div class="dialog-actions"><button type="submit">설정 저장</button><button type="button" id="settings-close">닫기</button></div>

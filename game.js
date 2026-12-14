@@ -234,7 +234,7 @@
     effect.dataset.type = type;
     effect.hidden = false;
     effect.getAnimations().forEach(animation => animation.cancel());
-    if (!reduceMotion.matches && !skipAnimation) {
+    if (type !== 'roulette' && !reduceMotion.matches && !skipAnimation) {
       effect.animate([{opacity: 0, scale: .76}, {opacity: 1, scale: 1.05}, {opacity: 1, scale: 1}], {duration: 300});
     }
     partyAudio.play(type);
@@ -517,27 +517,64 @@
       onCancel: () => finishPending(pending, '이벤트 취소 · ' + teamName(state.turn))
     });
   }
+  async function drawMini(pending, candidates) {
+    const winner = candidates[Math.floor(Math.random() * candidates.length)];
+    pending.mini = {...winner, started: false};
+    persist();
+    partyAudio.enable();
+    moving = true;
+    skipAnimation = false;
+    render();
+    const delays = [65, 65, 70, 75, 85, 95, 115, 140, 180, 220, 270];
+    const offset = Math.floor(Math.random() * candidates.length);
+    for (let index = 0; index < delays.length && !skipAnimation && !reduceMotion.matches && candidates.length > 1; index++) {
+      const entry = candidates[(index + offset) % candidates.length];
+      cue('🎮', entry.title, 'roulette', 0);
+      await beat(delays[index]);
+    }
+    moving = false;
+    hideCue();
+    render();
+    if (!reduceMotion.matches && !skipAnimation) partyAudio.play('star');
+    showMini(pending);
+  }
+
+  async function startMini(pending) {
+    const key = miniGameKey(pending.mini.title);
+    state.playedMiniGames ??= [];
+    if (!state.playedMiniGames.includes(key)) state.playedMiniGames.push(key);
+    pending.mini.started = true;
+    record('미니게임 시작 · ' + pending.mini.title);
+    persist();
+    moving = true;
+    skipAnimation = false;
+    render();
+    for (const number of [3, 2, 1]) {
+      if (skipAnimation) break;
+      cue(String(number), pending.mini.title, 'mini', 0);
+      await beat(650);
+    }
+    moving = false;
+    hideCue();
+    render();
+    showMini(pending);
+  }
+
   function showMini(pending) {
+    const cancel = () => finishPending(pending, '미니게임 취소');
     if (!pending.mini) {
-      showCard({icon:'🎮', title:'미니게임 시작', description:'게임은 행사장에서 진행합니다.',
-        fields: [input('제목','title',{value:'현장 미니게임', maxLength:60}),
-          input('설명','description',{required:false,maxLength:160})],
-        confirm:'카운트다운 시작', apply: async values => {
-          pending.mini = {title: values.get('title'), description: values.get('description')};
-          persist();
-          moving = true;
-          skipAnimation = false;
-          render();
-          for (const number of [3,2,1]) {
-            if (skipAnimation) break;
-            cue(String(number), pending.mini.title, 'mini', 0);
-            await beat(650);
-          }
-          moving = false;
-          hideCue();
-          render();
-          showMini(pending);
-        }, onCancel: () => finishPending(pending, '미니게임 취소')});
+      const candidates = availableMiniGames(state);
+      const hasCandidates = candidates.length > 0;
+      showCard({icon:'🎮', title:'미니게임 뽑기',
+        description:hasCandidates ? '남은 ' + candidates.length + '개 중 하나를 뽑아요.'
+          : '남은 미니게임이 없어요. 진행 설정에서 새 후보를 추가할 수 있습니다.',
+        confirm:'랜덤 추첨', cancel:hasCandidates ? '취소' : '보드로 돌아가기',
+        apply:hasCandidates ? () => drawMini(pending, candidates) : undefined, onCancel:cancel});
+      return;
+    }
+    if (pending.mini.started === false) {
+      showCard({icon:'🎉', title:'당첨 · ' + pending.mini.title, description:pending.mini.description,
+        confirm:'게임 시작', apply:() => startMini(pending), onCancel:cancel});
       return;
     }
     const options = [['', '선택 안 함'], ...teamOptions];
@@ -577,7 +614,9 @@
   function undo(kind) {
     const index = history.findLastIndex(entry => entry.kind === kind);
     if (index < 0) return;
+    const played = state.playedMiniGames ?? [];
     state = history[index].state;
+    state.playedMiniGames = [...new Set([...(state.playedMiniGames ?? []), ...played])];
     history = history.slice(0,index);
     positions = state.teams.map(team => team.position);
     settingsDialog.close();
@@ -590,6 +629,9 @@
     const form = $('settings-form');
     for (const name of ['rounds','music','sound']) form.elements[name].value = state.settings[name];
     for (const name of ['chain','items','muted']) form.elements[name].checked = state.settings[name];
+    form.elements.miniGames.value = (state.settings.miniGames ?? defaultMiniGames)
+      .map(({title,description}) => description ? title + ' | ' + description : title).join('\n');
+    $('mini-pool-status').textContent = '남은 후보 ' + availableMiniGames(state).length + '개 · 시작한 미니게임은 다시 나오지 않아요.';
     $('tile-settings').replaceChildren(...state.settings.tiles.slice(1).map((type,index) =>
       field((index + 2) + '번 칸', 'tile'+(index + 1), Object.entries(tileTypes).map(([key,[label,icon]]) => [key, icon + ' ' + label]), type)));
     $('event-settings').replaceChildren(...state.settings.events.map((event,index) => {
@@ -735,7 +777,18 @@
       element.setCustomValidity('');
       return;
     }
+    const miniGames = [];
+    const titles = new Set();
+    for (const line of values.get('miniGames').split(/\r?\n/)) {
+      const [titleText, ...descriptionParts] = line.split('|');
+      const title = titleText.trim();
+      const key = miniGameKey(title);
+      if (!title || titles.has(key)) continue;
+      titles.add(key);
+      miniGames.push({title, description:descriptionParts.join('|').trim()});
+    }
     const config = state.settings;
+    config.miniGames = miniGames;
     Object.assign(config,{rounds, chain:values.has('chain'), items:values.has('items'), muted:values.has('muted'),
       music:Number(values.get('music')), sound:Number(values.get('sound'))});
     config.tiles = config.tiles.map((type,index) => index ? values.get('tile'+index) : type);
@@ -827,16 +880,33 @@
     $('screen').setAttribute('aria-pressed', String(enabled));
     $('screen').textContent = enabled ? '진행자 모드' : '송출 모드';
   });
+  function updateFullscreen() {
+    const full = Boolean(document.fullscreenElement) || document.body.classList.contains('expanded');
+    $('fullscreen').textContent = full ? '전체 화면 해제' : '전체 화면';
+    $('fullscreen').setAttribute('aria-pressed', String(full));
+  }
+
   $('fullscreen').addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      showCard({icon:'⛶',title:'전체 화면 안내',description:'이 브라우저에서는 메뉴의 전체 화면 기능을 사용해 주세요.',cancel:'닫기'});
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+    } else if (document.body.classList.contains('expanded')) {
+      document.body.classList.remove('expanded');
+    } else {
+      document.body.classList.add('expanded');
+      updateFullscreen();
+      try {
+        await document.documentElement.requestFullscreen();
+        document.body.classList.remove('expanded');
+      } catch { /* Expanded mode also works in an Apps Script frame. */ }
     }
+    updateFullscreen();
   });
-  document.addEventListener('fullscreenchange', () => {
-    $('fullscreen').textContent = document.fullscreenElement ? '전체 화면 해제' : '전체 화면';
+  document.addEventListener('fullscreenchange', updateFullscreen);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+      document.body.classList.remove('expanded');
+      updateFullscreen();
+    }
   });
   $('pause').addEventListener('click', () => {
     state.paused = !state.paused;
