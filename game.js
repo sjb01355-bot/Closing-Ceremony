@@ -114,6 +114,13 @@
     return item;
   });
 
+  const rollEffects = {
+    doubleRoll: ['더블 찬스', value => value * 2],
+    luckySix: ['럭키 SIX', () => 6],
+    brokenDie: ['고장 난 주사위', () => 1],
+    roadblock: ['통행금지', value => value >= 4 ? value : 0]
+  };
+
   function renderBoard() {
     const projection = document.body.matches('.spectator, .expanded') || Boolean(document.fullscreenElement);
     cells.forEach((cell, index) => {
@@ -124,7 +131,10 @@
       occupants[position].push(team);
       teamLocations[team].textContent = position === 0 ? '★ 출발' : position + '번 · ' + tileTypes[boardTiles[position]][0];
       if (state.teams[team].skip) teamLocations[team].textContent += ' · 1회 쉼';
-      if (state.teams[team].doubleRoll) teamLocations[team].textContent += ' · 더블 찬스 대기';
+      const teamState = state.teams[team];
+      const rollEffect = teamState.nextRollEffect ?? (teamState.doubleRoll ? 'doubleRoll' : null);
+      if (rollEffect) teamLocations[team].textContent += ' · ' + rollEffects[rollEffect][0] + ' 대기';
+      if (teamState.freePass) teamLocations[team].textContent += ' · 프리패스 대기';
     });
     occupants.forEach((group, position) => {
       const { x, y, width, height } = tileGeometry[position];
@@ -294,10 +304,9 @@
     partyAudio.play('land');
   }
 
-  function showDice(value, team, doubleRoll = false) {
+  function showDice(value, team, bonus = '') {
     const rolling = value === null;
     const result = rolling ? ' · 주사위' : ' · 주사위 ' + value;
-    const bonus = doubleRoll ? ' × 2 = ' + value * 2 + '칸' : '';
     cue('', teamName(team) + result + bonus, 'roll', 0);
     const face = document.createElement('div');
     face.className = rolling ? 'dice-face dice-rolling' : 'dice-face';
@@ -324,8 +333,12 @@
     skipAnimation = false;
     const team = state.turn;
     const rollOrigin = positions[team];
-    const doubleRoll = state.teams[team].doubleRoll;
-    const distance = doubleRoll ? value * 2 : value;
+    const teamState = state.teams[team];
+    const effectKey = teamState.nextRollEffect ?? (teamState.doubleRoll ? 'doubleRoll' : null);
+    const rollEffect = rollEffects[effectKey];
+    const distance = rollEffect ? rollEffect[1](value) : value;
+    const outcome = distance ? distance + '칸 이동' : '제자리';
+    const bonus = rollEffect ? ' · ' + rollEffect[0] + ' · ' + outcome : '';
     const target = Math.min(path.length, rollOrigin + distance);
     render();
     if (!reduceMotion.matches) {
@@ -333,16 +346,21 @@
       await beat(1150);
     }
     if (!skipAnimation) {
-      showDice(value, team, doubleRoll);
+      showDice(value, team, bonus);
       await beat(1850, true);
     }
     hideCue();
     await movePiece(team, target);
     moving = false;
     state.teams[team].position = positions[team];
-    if (doubleRoll) {
-      delete state.teams[team].doubleRoll;
-      record(teamName(team) + ' · 더블 찬스 사용 · ' + value + ' × 2 = ' + distance + '칸');
+    if (rollEffect) {
+      delete teamState.doubleRoll;
+      delete teamState.nextRollEffect;
+      record(teamName(team) + ' · ' + rollEffect[0] + ' 사용 · ' + outcome);
+    }
+    if (distance === 0) {
+      settleTile('통행금지 · 주사위 ' + value + ' · 제자리');
+      return;
     }
     if (target === path.length) {
       state.winner = team;
@@ -444,8 +462,12 @@
       if (!state.playedActivities.includes(key)) state.playedActivities.push(key);
     }
     state.pending = null;
-    state.phase = 'done';
     record(teamName(state.turn) + ' · ' + message);
+    if (state.winner !== null) {
+      finishGame();
+      return;
+    }
+    state.phase = 'done';
     persist();
     render();
     next.focus();
@@ -635,6 +657,49 @@
     if (candidates.length) card.classList.add('draw-card');
   }
 
+  function showEvent(title, instructions, effectKey) {
+    const team = state.turn;
+    const opponents = teamOptions.filter(([index]) => index !== team);
+    const needsOpponent = ['attack','pull','swap'].includes(effectKey);
+    const diceOptions = Array.from({length: 6}, (_, index) => [index + 1, index + 1]);
+    const fields = [];
+    if (needsOpponent) fields.push(field('대상 팀','opponent',[['','팀 선택'], ...opponents]));
+    if (effectKey === 'reverse') fields.push(field('실물 주사위 눈','dice',[['','눈 선택'], ...diceOptions]));
+    showCard({icon:'🎉', title, description:instructions, fields, confirm:'효과 적용',
+      apply:values => {
+        const position = positions[team];
+        const opponent = Number(values.get('opponent'));
+        const opponentPosition = positions[opponent];
+        let message = title + ' 적용';
+        const placeTeam = (index, destination) => {
+          state.teams[index].position = positions[index] = destination;
+        };
+        if (rollEffects[effectKey]) {
+          state.teams[team].nextRollEffect = effectKey;
+          delete state.teams[team].doubleRoll;
+          message = title + ' 저장 · 다음 주사위에 자동 적용';
+        } else if (effectKey === 'freePass') {
+          state.teams[team].freePass = true;
+          message = title + ' 저장 · 다음 미션 통과';
+        } else if (effectKey === 'shortcut') {
+          const destination = position + 4;
+          if (destination >= path.length) state.winner = team;
+          placeTeam(team, destination >= path.length ? 0 : destination);
+        } else if (effectKey === 'reverse') {
+          placeTeam(team, Math.max(0, position - Number(values.get('dice'))));
+        } else if (effectKey === 'attack') {
+          placeTeam(opponent, Math.max(0, opponentPosition - 1));
+        } else if (effectKey === 'pull') {
+          placeTeam(opponent, position);
+        } else if (effectKey === 'swap') {
+          placeTeam(team, opponentPosition);
+          placeTeam(opponent, position);
+        }
+        if (needsOpponent) message += ' · 대상 ' + teamName(opponent);
+        settleTile(message, true);
+      }, onCancel:() => settleTile('이벤트 건너뜀')});
+  }
+
   function showPending() {
     const pending = state.pending;
     if (pending.type === 'random' && !pending.result) {
@@ -646,6 +711,11 @@
       return;
     }
     const type = pending.result ?? pending.type;
+    if (type === 'mission' && state.teams[state.turn].freePass) {
+      delete state.teams[state.turn].freePass;
+      settleTile('프리패스 사용 · 미션 통과');
+      return;
+    }
     if (tileActivities[type] && pending.activity === undefined) {
       chooseActivity(pending, type);
       return;
@@ -706,18 +776,13 @@
       });
       return;
     }
-    const descriptions = {event:instructions, blank:'아무 일도 일어나지 않아요.'};
-    const apply = () => {
-      if (type === 'event' && eventEffect === 'doubleRoll') {
-        state.teams[state.turn].doubleRoll = true;
-        settleTile(title + ' 저장 · 다음 주사위에 자동 적용', true);
-      } else {
-        settleTile(type === 'event' ? title + ' 확인' : descriptions[type], type === 'event');
-      }
-    };
-    showCard({icon:type === 'event' ? '🎉' : '➖', title,
-      description:descriptions[type], confirm:type === 'event' ? '진행자 확인' : '확인', cancel:'건너뛰기', apply,
-      onCancel:() => settleTile(tileTypes[type][0] + ' 건너뜀')});
+    if (type === 'event') {
+      showEvent(title, instructions, eventEffect);
+      return;
+    }
+    showCard({icon:'➖', title, description:'아무 일도 일어나지 않아요.', confirm:'확인',
+      apply:() => settleTile('아무 일도 일어나지 않아요.'),
+      onCancel:() => settleTile('꽝 건너뜀')});
   }
 
   function advanceTurn() {
