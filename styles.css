@@ -464,3 +464,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
   color: #30224b;
   box-shadow: 0 0 18px #ffe78b8c;
 }
+
+.draw-options { max-height: min(48dvh, 388px); overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+#card-description { overflow-wrap: anywhere; line-height: 1.55; }

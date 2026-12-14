@@ -377,7 +377,13 @@
   $('card-cancel').addEventListener('click', cancelCurrentCard);
   card.addEventListener('cancel', event => { event.preventDefault(); cancelCurrentCard(); });
 
-  function settleTile(message) {
+  function settleTile(message, completed = false) {
+    const pending = state.pending;
+    if (completed && pending?.activity !== undefined) {
+      state.playedActivities ??= [];
+      const key = activityKey(pending.result ?? pending.type, pending.activity);
+      if (!state.playedActivities.includes(key)) state.playedActivities.push(key);
+    }
     state.pending = null;
     state.phase = 'done';
     record(teamName(state.turn) + ' · ' + message);
@@ -415,6 +421,7 @@
       if (skipAnimation || reduceMotion.matches) break;
       const active = (winnerIndex - delays.length + step + 1 + options.length * delays.length) % options.length;
       options.forEach((row,index) => row.classList.toggle('draw-active', index === active));
+      centerDrawOption(list, options[active]);
       partyAudio.play('step');
       await beat(ms);
     }
@@ -431,6 +438,13 @@
       onCancel:() => settleTile('추첨 결과 건너뜀')
     });
     card.classList.add('draw-card');
+    centerDrawOption(list, options[winnerIndex]);
+  }
+
+  function centerDrawOption(list, row) {
+    const listBounds = list.getBoundingClientRect();
+    const rowBounds = row.getBoundingClientRect();
+    list.scrollTop += rowBounds.top - listBounds.top - (listBounds.height - rowBounds.height) / 2;
   }
 
   function drawTile() {
@@ -441,6 +455,27 @@
     return presentDraw(candidates, winner, '랜덤 칸 추첨');
   }
 
+  function chooseActivity(pending, type) {
+    const used = new Set(state.playedActivities ?? []);
+    const candidates = tileActivities[type]
+      .map(([title], index) => [index, title])
+      .filter(([index]) => !used.has(activityKey(type, index)));
+    showCard({
+      icon: type === 'mission' ? '🎯' : type === 'versus' ? '⚔️' : '🎁',
+      title: tileTypes[type][0] + ' 추첨',
+      description: candidates.length ? '남은 후보 ' + candidates.length + '개 중에서 하나를 뽑아요.'
+        : '이번 게임에 남은 후보가 없어요.',
+      confirm: '추첨', cancel: candidates.length ? '건너뛰기' : '보드로 돌아가기',
+      apply: candidates.length ? () => {
+        const [winner] = candidates[Math.floor(Math.random() * candidates.length)];
+        pending.activity = winner;
+        persist();
+        return presentDraw(candidates, winner, tileTypes[type][0] + ' 추첨');
+      } : undefined,
+      onCancel: () => settleTile(tileTypes[type][0] + ' 건너뜀')
+    });
+  }
+
   function showPending() {
     const pending = state.pending;
     if (pending.type === 'random' && !pending.result) {
@@ -449,21 +484,26 @@
       return;
     }
     const type = pending.result ?? pending.type;
-    const title = (pending.result ? '랜덤 결과 · ' : '') + tileTypes[type][0];
+    if (tileActivities[type] && pending.activity === undefined) {
+      chooseActivity(pending, type);
+      return;
+    }
+    const [activityTitle, instructions] = tileActivities[type]?.[pending.activity] ?? [tileTypes[type][0], ''];
+    const title = activityTitle;
     if (type === 'mission') {
-      showCard({icon:'🎯', title, description:'현장 미션을 마친 뒤 결과를 선택해 주세요. 실패하면 한 칸 뒤로 이동해요.',
+      showCard({icon:'🎯', title, description:instructions,
         fields:[field('미션 결과','outcome',[['pass','성공'],['fail','실패']])],
         confirm:'결과 반영', apply:values => {
           if (values.get('outcome') === 'fail') {
             stepBack(state.turn);
-            settleTile('미션 실패 · 한 칸 뒤로');
-          } else settleTile('미션 성공');
+            settleTile(title + ' 실패 · 한 칸 뒤로', true);
+          } else settleTile(title + ' 성공', true);
         }, onCancel:() => settleTile('미션 건너뜀')});
       return;
     }
     if (type === 'versus') {
       if (pending.opponent === undefined) {
-        showCard({icon:'⚔️', title, description:'대결할 상대 팀을 랜덤으로 뽑거나 지목해 주세요.',
+        showCard({icon:'⚔️', title, description:instructions,
           fields:[field('상대 팀','opponent',[['random','랜덤'],...teamOptions.filter(([index]) => index !== state.turn)])],
           confirm:'상대 확정', apply: values => {
             const selection = values.get('opponent');
@@ -479,19 +519,19 @@
             showPending();
           }, onCancel:() => settleTile('VS 건너뜀')});
       } else {
-        showCard({icon:'⚔️', title, description:teamName(state.turn) + ' vs ' + teamName(pending.opponent),
-          confirm:'대결 완료', apply:() => settleTile(teamName(pending.opponent) + '과 VS 완료'),
+        showCard({icon:'⚔️', title, description:teamName(state.turn) + ' vs ' + teamName(pending.opponent) + ' · ' + instructions,
+          confirm:'대결 완료', apply:() => settleTile(teamName(pending.opponent) + '과 ' + title + ' 완료', true),
           onCancel:() => settleTile('VS 건너뜀')});
       }
       return;
     }
-    const descriptions = {event:'현장에서 정한 이벤트를 진행해 주세요.', island:'다음 차례를 한 번 쉬어요.', blank:'아무 일도 일어나지 않아요.'};
+    const descriptions = {event:instructions, island:'다음 차례를 한 번 쉬어요.', blank:'아무 일도 일어나지 않아요.'};
     const apply = () => {
       if (type === 'island') state.teams[state.turn].skip = true;
-      settleTile(type === 'event' ? '현장 이벤트 완료' : descriptions[type]);
+      settleTile(type === 'event' ? title + ' 확인' : descriptions[type], type === 'event');
     };
     showCard({icon:type === 'island' ? '🏝️' : type === 'event' ? '🎉' : '➖', title,
-      description:descriptions[type], confirm:'확인', cancel:'건너뛰기', apply,
+      description:descriptions[type], confirm:type === 'event' ? '진행자 확인' : '확인', cancel:'건너뛰기', apply,
       onCancel:() => settleTile(tileTypes[type][0] + ' 건너뜀')});
   }
 
@@ -547,7 +587,9 @@
   function undo(kind) {
     const index = history.findLastIndex(entry => entry.kind === kind);
     if (index < 0) return;
+    const played = state.playedActivities ?? [];
     state = history[index].state;
+    state.playedActivities = [...new Set([...(state.playedActivities ?? []), ...played])];
     history = history.slice(0,index);
     positions = state.teams.map(team => team.position);
     settingsDialog.close();
