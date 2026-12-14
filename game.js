@@ -134,7 +134,7 @@
       const teamState = state.teams[team];
       const rollEffect = teamState.nextRollEffect ?? (teamState.doubleRoll ? 'doubleRoll' : null);
       if (rollEffect) teamLocations[team].textContent += ' · ' + rollEffects[rollEffect][0] + ' 대기';
-      if (teamState.freePass) teamLocations[team].textContent += ' · 프리패스 대기';
+      if (teamState.freePass) teamLocations[team].textContent += ' · 프리패스 ' + Number(teamState.freePass) + '장';
     });
     occupants.forEach((group, position) => {
       const { x, y, width, height } = tileGeometry[position];
@@ -481,6 +481,11 @@
     settleTile(message + ' · 주사위 전 위치(' + location + ')로 돌아감');
   }
 
+  function grantFreePass(team) {
+    const teamState = state.teams[team];
+    teamState.freePass = Number(teamState.freePass ?? 0) + 1;
+  }
+
   function stepBack(team) {
     const position = Math.max(0, state.teams[team].position - 1);
     state.teams[team].position = positions[team] = position;
@@ -669,7 +674,7 @@
           delete state.teams[team].doubleRoll;
           message = title + ' 저장 · 다음 주사위에 자동 적용';
         } else if (effectKey === 'freePass') {
-          state.teams[team].freePass = true;
+          grantFreePass(team);
           message = title + ' 저장 · 다음 미션 통과';
         } else if (effectKey === 'shortcut') {
           const destination = position + 4;
@@ -702,7 +707,7 @@
     }
     const type = pending.result ?? pending.type;
     if (type === 'mission' && state.teams[state.turn].freePass) {
-      delete state.teams[state.turn].freePass;
+      state.teams[state.turn].freePass -= 1;
       settleTile('프리패스 사용 · 미션 통과');
       return;
     }
@@ -746,8 +751,16 @@
           confirm:'결과 반영', apply:values => {
             const outcome = values.get('outcome');
             if (!outcome) { showPending(); return; }
-            if (outcome === 'lose') returnToRollOrigin(title + ' 패배');
-            else settleTile(title + ' 승리');
+            const opponent = pending.opponent;
+            const opponentName = teamName(opponent);
+            if (outcome === 'lose') {
+              grantFreePass(opponent);
+              returnToRollOrigin(title + ' 패배 · ' + opponentName + ' 프리패스 1장 획득');
+            } else {
+              const canRetreat = positions[opponent] > 0;
+              stepBack(opponent);
+              settleTile(title + ' 승리 · ' + opponentName + (canRetreat ? ' 한 칸 후퇴' : ' ★ 출발 칸 유지'));
+            }
           },
           onCancel:() => settleTile('VS 건너뜀')});
       }
