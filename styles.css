@@ -129,9 +129,9 @@
   }
   .tile-label small { font: inherit; font-size: var(--tile-type-size, 15px); }
   .tile-label.occupied { display: flex; align-items: baseline; gap: .22em; }
-  .tile-label[data-type="mission"] { --tile-ink: #462568; }
+  .tile-label[data-type="mission"] { --tile-ink: #7a321a; }
   .tile-label[data-type="versus"] { --tile-ink: #124e43; }
-  .tile-label[data-type="event"] { --tile-ink: #243e75; }
+  .tile-label[data-type="event"] { --tile-ink: #103e71; }
   .tile-label[data-type="rest"] { --tile-ink: #6c430a; }
   .tile-label[data-type="random"] { --tile-ink: #563568; }
   .tile-label[data-type="island"] { --tile-ink: #772c39; }

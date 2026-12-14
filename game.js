@@ -129,15 +129,19 @@
       const { x, y, width, height } = tileGeometry[position];
       const label = labels[position];
       const occupied = group.length > 0;
-      const numberSize = Math.min(28, width * .35, height * .36);
       const typeLength = label.lastElementChild.textContent.length;
       const narrow = width <= 46;
-      const availableWidth = occupied && !narrow ? width - numberSize * (position === 0 ? 1.46 : 1.58) : width - 5;
-      const typeSize = Math.max(5, Math.min(18, height * .23, availableWidth / (typeLength + .1)));
+      const numberWidthFactor = position === 0 ? 1.52 : 1.68;
+      const numberSize = occupied
+        ? Math.min(34, height * (position === 0 ? .31 : .34),
+          narrow ? width * .47 : (width - 8) / (numberWidthFactor + typeLength * .48))
+        : Math.min(38, width * .47, height * .49);
+      const availableWidth = occupied && !narrow ? width - 8 - numberSize * numberWidthFactor : width - 6;
+      const typeSize = Math.max(5, Math.min(24, height * (occupied ? .30 : .35), availableWidth / (typeLength + .1)));
       label.classList.toggle('occupied', occupied);
       label.style.setProperty('--tile-number-size', numberSize + 'px');
       label.style.setProperty('--tile-type-size', typeSize + 'px');
-      place(label, x, y + (occupied ? height * .25 : 0));
+      place(label, x, y + (occupied ? height * .29 : 0));
       group.forEach((team, index) => {
         const grouped = group.length > 1;
         const columns = Math.min(group.length, 3);

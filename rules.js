@@ -1,8 +1,8 @@
 const tileTypes = {
   start: ['★ 출발·도착', '#fff7df'],
-  mission: ['미션', '#e9daf1'],
+  mission: ['미션', '#ffd4b4'],
   versus: ['VS', '#bdebdc'],
-  event: ['이벤트', '#dce4f7'],
+  event: ['이벤트', '#a7ddfc'],
   rest: ['휴식', '#ffe996'],
   random: ['랜덤', '#fffdf2'],
   island: ['무인도', '#f6989c'],
