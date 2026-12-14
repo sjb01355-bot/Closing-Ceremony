@@ -491,7 +491,7 @@
         figure.append(question);
       } else {
         const image = document.createElement('img');
-        image.src = pieces[team].src;
+        image.src = 'party-vs-' + (team + 1) + '.webp';
         image.alt = '';
         figure.append(image);
       }

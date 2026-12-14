@@ -36,8 +36,13 @@ if sprite_source not in logic:
 logic = logic.replace(sprite_source, "piece.src = pieceImages[team];")
 logic = logic.replace("'party-island.webp'", json.dumps(data_url("party-island.webp", "image/webp")))
 pieces = [data_url(f"party-piece-{team}.webp", "image/webp") for team in range(1, 7)]
+versus = [data_url(f"party-vs-{team}.webp", "image/webp") for team in range(1, 7)]
+versus_source = "image.src = 'party-vs-' + (team + 1) + '.webp';"
+if versus_source not in logic:
+    raise ValueError("Missing VS sprite source")
+logic = logic.replace(versus_source, "image.src = versusImages[team];")
 (OUTPUT / "Index.html").write_text(html)
 (OUTPUT / "Styles.html").write_text(f"<style>\n{css}</style>\n")
 (OUTPUT / "Game.html").write_text(
-    "<script>\nconst pieceImages = " + json.dumps(pieces, indent=2) + ";\n" + logic + "</script>\n"
+    "<script>\nconst pieceImages = " + json.dumps(pieces, indent=2) + ";\nconst versusImages = " + json.dumps(versus, indent=2) + ";\n" + logic + "</script>\n"
 )
