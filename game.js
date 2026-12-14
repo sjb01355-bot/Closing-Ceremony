@@ -249,8 +249,8 @@
     });
   }
 
-  async function beat(ms) {
-    if (!skipAnimation && !reduceMotion.matches) await delay(ms);
+  async function beat(ms, keepVisible = false) {
+    if (!skipAnimation && (keepVisible || !reduceMotion.matches)) await delay(ms);
     while (state.paused) await delay(100);
   }
 
@@ -277,6 +277,26 @@
     partyAudio.play('land');
   }
 
+  function showDice(value, team) {
+    const rolling = value === null;
+    cue('', teamName(team) + (rolling ? ' · 주사위' : ' · 주사위 ' + value), 'roll', 0);
+    const face = document.createElement('div');
+    face.className = rolling ? 'dice-face dice-rolling' : 'dice-face';
+    face.setAttribute('aria-hidden', 'true');
+    if (rolling) {
+      face.textContent = '?';
+    } else {
+      const layouts = [[5], [1,9], [1,5,9], [1,3,7,9], [1,3,5,7,9], [1,3,4,6,7,9]];
+      for (const spot of layouts[value - 1]) {
+        const pip = document.createElement('i');
+        pip.className = 'dice-pip';
+        pip.style.gridArea = (Math.floor((spot - 1) / 3) + 1) + ' / ' + ((spot - 1) % 3 + 1);
+        face.append(pip);
+      }
+    }
+    effect.firstElementChild.replaceWith(face);
+  }
+
   async function roll(value) {
     if (moving || state.paused || state.phase !== 'ready' || !state.started) return;
     partyAudio.enable();
@@ -286,10 +306,14 @@
     const team = state.turn;
     const target = Math.min(path.length, positions[team] + value);
     render();
-    cue('🎲', teamName(team) + ' 주사위', 'roll', 0);
-    await beat(350);
-    cue(String(value), '실물 주사위 ' + value, 'roll', 0);
-    await beat(380);
+    if (!reduceMotion.matches) {
+      showDice(null, team);
+      await beat(590);
+    }
+    if (!skipAnimation) {
+      showDice(value, team);
+      await beat(1100, true);
+    }
     hideCue();
     await movePiece(team, target);
     moving = false;

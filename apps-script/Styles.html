@@ -557,4 +557,27 @@ dialog summary { cursor: pointer; font-weight: 800; }
   background: #1d2840;
   border-color: #ffe093;
 }
+
+.dice-face {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  width: clamp(66px, 11cqw, 125px);
+  aspect-ratio: 1;
+  padding: 11%;
+  border: 2px solid #d9b87f;
+  border-radius: 19%;
+  background: linear-gradient(145deg, #fff, #fff9e6 70%, #f0dfb9);
+  box-shadow: 0 5px 0 #c49c62, 0 9px 16px #46330b48;
+}
+.dice-pip {
+  width: 58%;
+  aspect-ratio: 1;
+  background: #263d64;
+  border-radius: 50%;
+}
+.dice-rolling { display: grid; grid-template: 1fr / 1fr; color: #28508c; font-size: 1.55em; font-weight: 900; }
+@media (prefers-reduced-motion: no-preference) {
+  .dice-rolling { animation: dice-spin .58s cubic-bezier(.2,.75,.25,1) both; }
+}
 </style>
