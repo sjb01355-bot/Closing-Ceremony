@@ -399,5 +399,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
 .decor-question { left: 18%; top: 16%; --decor-size: 12%; --decor-tilt: -11deg; }
 .decor-coin-main { left: 78%; top: 13%; --decor-size: 7%; --decor-tilt: 14deg; }
 .decor-coin-small { left: 86%; top: 22%; --decor-size: 5%; --decor-tilt: -19deg; }
-.decor-brick { left: 18%; top: 79%; --decor-size: 11%; --decor-tilt: -8deg; }
+.decor-brick { left: 11%; top: 83%; --decor-size: 9%; --decor-tilt: -8deg; }
+.board-decor .decor-jump { left: 24%; top: 88%; --decor-size: 15%; max-height: 25%; }
 .decor-mushroom { left: 83%; top: 79%; --decor-size: 12%; --decor-tilt: 10deg; }
