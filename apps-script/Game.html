@@ -211,6 +211,7 @@ const partyAudio = (() => {
 
     const label = document.createElement('strong');
     label.className = 'tile-label';
+    label.dataset.type = boardTiles[index];
     label.title = name;
     const number = document.createElement('span');
     number.textContent = index === 0 ? '★' : index;
@@ -295,9 +296,16 @@ const partyAudio = (() => {
     occupants.forEach((group, position) => {
       const { x, y, width, height } = tileGeometry[position];
       const label = labels[position];
-      label.classList.toggle('occupied', group.length > 0);
-      const labelOffset = projection ? .33 : .29;
-      place(label, x, y + (group.length ? height * labelOffset : 0));
+      const occupied = group.length > 0;
+      const numberSize = Math.min(28, width * .35, height * .36);
+      const typeLength = label.lastElementChild.textContent.length;
+      const narrow = width <= 46;
+      const availableWidth = occupied && !narrow ? width - numberSize * (position === 0 ? 1.46 : 1.58) : width - 5;
+      const typeSize = Math.max(5, Math.min(18, height * .23, availableWidth / (typeLength + .1)));
+      label.classList.toggle('occupied', occupied);
+      label.style.setProperty('--tile-number-size', numberSize + 'px');
+      label.style.setProperty('--tile-type-size', typeSize + 'px');
+      place(label, x, y + (occupied ? height * .25 : 0));
       group.forEach((team, index) => {
         const grouped = group.length > 1;
         const columns = Math.min(group.length, 3);
@@ -306,10 +314,10 @@ const partyAudio = (() => {
         const rowSize = upperRow ? columns : group.length - columns;
         const column = index % columns;
         const chipSize = projection
-          ? Math.min(width * .25, height * (twoRows ? .29 : .38))
-          : Math.min(width * .2, height * (twoRows ? .27 : .32));
-        const pieceWidth = Math.min(width * .5, height * (projection ? .48 : .38));
-        const offsetY = height * (twoRows ? (upperRow ? -.27 : .055) : -.12);
+          ? Math.min(width * .25, height * (twoRows ? .245 : .34))
+          : Math.min(width * .2, height * (twoRows ? .235 : .31));
+        const pieceWidth = Math.min(width * .5, height * (projection ? .41 : .36));
+        const offsetY = height * (twoRows ? (upperRow ? -.35 : -.095) : -.20);
         const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12;
         const isCurrent = team === state.turn && state.phase !== 'finished';
         const piece = pieces[team];

@@ -1,10 +1,17 @@
+@font-face {
+  font-family: "GoodChoice Jalnan";
+  src: url("party-jalnan.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
   @font-face {
     font-family: "Black Han Sans";
     src: url("party-title.woff") format("woff");
     font-display: swap;
   }
   :root {
-    font-family: system-ui, "Noto Sans CJK KR", sans-serif;
+    font-family: "GoodChoice Jalnan", system-ui, "Noto Sans CJK KR", sans-serif;
     color: #143550;
     background: #bcecff;
     color-scheme: light;
@@ -120,14 +127,36 @@
   }
   .tile-label, .piece { position: absolute; }
   .tile-label {
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: .08em;
     transform: translate(-50%, -50%);
-    color: #253021;
-    font-size: clamp(.55rem, 1.8cqw, 1rem);
-    font-weight: 900;
+    color: var(--tile-ink, #213653);
+    font-size: var(--tile-number-size, 24px);
+    font-weight: 400;
     line-height: 1;
     white-space: nowrap;
+    paint-order: stroke fill;
+    -webkit-text-stroke: .11em #fff;
+    text-shadow: 0 .08em .09em #192c4633;
   }
-  .tile-label.occupied { font-size: clamp(.45rem, 1.35cqw, .82rem); }
+  .tile-label small { font: inherit; font-size: var(--tile-type-size, 15px); }
+  .tile-label.occupied { display: flex; align-items: baseline; gap: .22em; }
+  .tile-label[data-type="mission"] { --tile-ink: #462568; }
+  .tile-label[data-type="versus"] { --tile-ink: #124e43; }
+  .tile-label[data-type="event"] { --tile-ink: #243e75; }
+  .tile-label[data-type="rest"] { --tile-ink: #6c430a; }
+  .tile-label[data-type="random"] { --tile-ink: #563568; }
+  .tile-label[data-type="island"] { --tile-ink: #772c39; }
+  .tile-label[data-type="reset"] { --tile-ink: #741f27; }
+  .tile-label[data-type="start"] { --tile-ink: #693c0e; }
+  .tile-label[data-type="start"] > span {
+    font-size: 1.23em;
+    color: #f1aa1e;
+    -webkit-text-stroke: .12em #fff8dc;
+    text-shadow: 0 .09em .13em #622e11aa;
+  }
   .token {
     display: inline-grid;
     place-items: center;
@@ -186,7 +215,6 @@
 .round-info { font-size: .85rem; }
 progress { width: 84px; accent-color: #2274ad; }
 .cell { background: linear-gradient(140deg, #ffffff42, transparent 70%), var(--tile-color, var(--edge)); }
-.tile-label { z-index: 1; }
 .team-marker {
   position: absolute;
   z-index: 4;
@@ -411,8 +439,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
     url("party-decor-mushroom.webp") 85% 82% / min(12%, 17cqh) auto no-repeat;
 }
 
-.tile-label { display: grid; gap: .12em; justify-items: center; line-height: .95; }
-.tile-label small { display: block; font-size: .73em; font-weight: 800; }
 #help { background: #e5f2ff; }
 #instructions { width: min(94vw, 760px); line-height: 1.55; }
 #instructions li { margin-block: .28em; }
@@ -598,24 +624,11 @@ body.spectator .board {
   border: 0;
   border-radius: 0;
 }
-:is(body.spectator, body.expanded, html:fullscreen body) .tile-label {
-  font-size: clamp(.65rem, min(2.1cqw, 3.1cqh), 2.3rem);
-  color: #172237;
-}
-:is(body.spectator, body.expanded, html:fullscreen body) .tile-label.occupied {
-  display: flex;
-  gap: .27em;
-  align-items: baseline;
-  font-size: clamp(.53rem, min(1.75cqw, 2.5cqh), 1.85rem);
-}
-:is(body.spectator, body.expanded, html:fullscreen body) .tile-label small { font-size: .68em; }
 body.spectator #landing { font-size: clamp(.7rem, min(2cqw, 3.15cqh), 1.6rem); }
 body.spectator dialog { width: min(95vw, 860px); font-size: clamp(1.02rem, 2vw, 1.55rem); }
 body.spectator dialog h2 { font-size: clamp(1.5rem, 3.4vw, 3rem); }
 
 @media (max-width: 620px) {
   .board { aspect-ratio: 1.2; }
-  .tile-label small { font-size: .68em; }
   .tile-label.occupied > small { display: none; }
-  :is(body.spectator, body.expanded, html:fullscreen body) .tile-label.occupied > small { display: none; }
 }

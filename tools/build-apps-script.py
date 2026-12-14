@@ -24,8 +24,10 @@ html = html.replace("</body>", "<?!= include_('Game'); ?>\n</body>")
 html = re.sub(r'src="(party-[a-z-]+\.webp)"',
               lambda match: f'src="{data_url(match[1], "image/webp")}"', html)
 
-css = (ROOT / "styles.css").read_text()
+font_license = (ROOT / "party-jalnan-LICENSE.txt").read_text()
+css = "/*\n" + font_license + "*/\n" + (ROOT / "styles.css").read_text()
 css = css.replace("party-title.woff", data_url("party-title.woff", "font/woff"))
+css = css.replace("party-jalnan.woff2", data_url("party-jalnan.woff2", "font/woff2"))
 css = re.sub(r'url\("(party-[a-z-]+\.webp)"\)',
              lambda match: f'url("{data_url(match[1], "image/webp")}")', css)
 
