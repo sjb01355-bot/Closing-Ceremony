@@ -1006,6 +1006,89 @@ const partyAudio = (() => {
 
   $('help').addEventListener('click', () => $('instructions').showModal());
   $('instructions-close').addEventListener('click', () => $('instructions').close());
+  const poster = $('board-poster');
+  const posterFile = $('poster-file');
+  const posterStatus = $('poster-status');
+  const posterRemove = $('poster-remove');
+  const posterStorage = 'yangjangbok-center-poster';
+  const posterTypes = ['image/png', 'image/jpeg', 'image/webp'];
+
+  async function applyPoster(source) {
+    const preview = new Image();
+    preview.src = source;
+    await preview.decode();
+    poster.src = source;
+    poster.hidden = false;
+    posterRemove.hidden = false;
+    board.classList.add('has-poster');
+  }
+
+  async function readPoster(file) {
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    if (file.size <= 1400000) return data;
+    const image = new Image();
+    image.src = data;
+    await image.decode();
+    const scale = Math.min(1, 1920 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/webp', .9);
+  }
+
+  posterFile.addEventListener('change', async () => {
+    const file = posterFile.files[0];
+    if (!file) return;
+    posterFile.disabled = posterRemove.disabled = true;
+    try {
+      if (!posterTypes.includes(file.type)) throw Error('Unsupported poster image');
+      const source = await readPoster(file);
+      await applyPoster(source);
+      try {
+        localStorage.setItem(posterStorage, source);
+        posterStatus.textContent = '포스터를 적용하고 이 브라우저에 저장했어요.';
+      } catch {
+        posterStatus.textContent = '이 화면에 적용했어요. 브라우저 저장이 차단되어 새로고침 후에는 다시 선택해야 해요.';
+      }
+    } catch {
+      posterStatus.textContent = '이미지를 열 수 없어요. PNG, JPG 또는 WebP 파일을 선택해 주세요.';
+    } finally {
+      posterFile.value = '';
+      posterFile.disabled = posterRemove.disabled = false;
+    }
+  });
+
+  posterRemove.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(posterStorage);
+    } catch {
+      posterStatus.textContent = '저장된 포스터를 지울 수 없어요. 브라우저 사이트 설정을 확인해 주세요.';
+      return;
+    }
+    poster.hidden = true;
+    poster.removeAttribute('src');
+    posterRemove.hidden = true;
+    board.classList.remove('has-poster');
+    posterStatus.textContent = '기존 배경으로 돌아왔어요.';
+  });
+
+  try {
+    const savedPoster = localStorage.getItem(posterStorage);
+    if (savedPoster && /^data:image\/(png|jpeg|webp);base64,/.test(savedPoster)) {
+      posterFile.disabled = true;
+      applyPoster(savedPoster).then(
+        () => { posterStatus.textContent = '이 브라우저에 저장한 포스터가 적용돼 있어요.'; },
+        () => { posterStatus.textContent = '저장된 포스터를 열 수 없어요. 파일을 다시 선택해 주세요.'; }
+      ).finally(() => { posterFile.disabled = false; });
+    }
+  } catch { /* The board still works when storage is unavailable. */ }
+
   $('settings-close').addEventListener('click', () => settingsDialog.close());
   $('close-results').addEventListener('click', () => results.close());
   $('forbidden').addEventListener('click', () => {

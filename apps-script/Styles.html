@@ -639,4 +639,36 @@ body.spectator dialog h2 { font-size: clamp(1.5rem, 3.4vw, 3rem); }
   .plane { --edge-row: 1.35fr; --edge-column: 1.65fr; }
   .tile-label.occupied > small { display: none; }
 }
+
+.poster-settings {
+  margin: .85rem 0;
+  padding: .7rem;
+  border: 1px solid #a9cadb;
+  border-radius: 9px;
+}
+.poster-settings legend { padding-inline: .35rem; }
+.poster-settings p { margin: .5rem 0; font-size: .83rem; }
+#board-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: linear-gradient(#50b9f0, #bbf0ff);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.board.has-poster .stage::before,
+.board.has-poster .mascot,
+.board.has-poster .center h1 { display: none; }
+.board.has-poster .center {
+  inset: auto auto 19% 50%;
+  transform: translateX(-50%);
+  width: min(75%, 700px);
+}
+.board.has-poster #landing {
+  margin: 0;
+  max-width: 100%;
+  white-space: normal;
+}
 </style>
