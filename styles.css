@@ -547,16 +547,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
   to { opacity: 0; translate: 0 190px; rotate: var(--twist); }
 }
 
-.versus-replay {
-  grid-column: 1 / -1;
-  justify-self: center;
-  padding: .4em .8em;
-  margin-top: 4px;
-  color: #fff6d3;
-  background: #1d2840;
-  border-color: #ffe093;
-}
-
 .dice-face {
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);

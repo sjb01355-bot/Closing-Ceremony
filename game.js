@@ -531,18 +531,11 @@
       banner.append(figure);
     });
     if (opponent !== undefined) {
-      const replay = document.createElement('button');
-      replay.type = 'button';
-      replay.className = 'versus-replay';
-      replay.textContent = '▶ VS 연출 다시 보기';
-      banner.append(replay);
       const actors = [...banner.querySelectorAll('.versus-side img')];
       const symbol = banner.querySelector('.versus-symbol');
-      let animationRun = 0;
       async function playMatchup() {
-        const run = ++animationRun;
         await Promise.allSettled(actors.map(actor => actor.decode()));
-        if (run !== animationRun || !banner.isConnected) return;
+        if (!banner.isConnected) return;
         for (const element of [...actors, symbol]) {
           element.getAnimations().forEach(animation => animation.cancel());
         }
@@ -562,7 +555,6 @@
           {scale:'.35',opacity:0}, {scale:'1.24',opacity:1,offset:.68}, {scale:'1',opacity:1}
         ], {duration:430, delay:490, easing:'ease-out', fill:'backwards'});
       }
-      replay.addEventListener('click', playMatchup);
       requestAnimationFrame(playMatchup);
     }
     return banner;
