@@ -454,13 +454,7 @@
   $('card-cancel').addEventListener('click', cancelCurrentCard);
   card.addEventListener('cancel', event => { event.preventDefault(); cancelCurrentCard(); });
 
-  function settleTile(message, completed = false) {
-    const pending = state.pending;
-    if (completed && pending?.activity !== undefined) {
-      state.playedActivities ??= [];
-      const key = activityKey(pending.result ?? pending.type, pending.activity);
-      if (!state.playedActivities.includes(key)) state.playedActivities.push(key);
-    }
+  function settleTile(message) {
     state.pending = null;
     record(teamName(state.turn) + ' · ' + message);
     if (state.winner !== null) {
@@ -479,12 +473,12 @@
     const origin = state.pending.rollOrigin ??
       previousMove?.state.teams[team].position;
     if (!Number.isInteger(origin) || origin < 0 || origin >= path.length) {
-      settleTile(message + ' · 주사위 전 위치를 찾을 수 없음', true);
+      settleTile(message + ' · 주사위 전 위치를 찾을 수 없음');
       return;
     }
     state.teams[team].position = positions[team] = origin;
     const location = origin === 0 ? '★ 출발 칸' : origin + '번 칸';
-    settleTile(message + ' · 주사위 전 위치(' + location + ')로 돌아감', true);
+    settleTile(message + ' · 주사위 전 위치(' + location + ')로 돌아감');
   }
 
   function stepBack(team) {
@@ -632,29 +626,25 @@
   }
 
   function chooseActivity(pending, type) {
-    const used = new Set(state.playedActivities ?? []);
-    const candidates = tileActivities[type]
-      .map(([title], index) => [index, title])
-      .filter(([index]) => !used.has(activityKey(type, index)));
+    const candidates = tileActivities[type].map(([title], index) => [index, title]);
     showCard({
       icon: type === 'mission' ? '🎯' : type === 'versus' ? '⚔️' : '🎁',
       title: tileTypes[type][0] + ' 추첨',
-      description: candidates.length ? '남은 후보 ' + candidates.length + '개 중에서 하나를 뽑아요.'
-        : '이번 게임에 남은 후보가 없어요.',
+      description: '후보 ' + candidates.length + '개 중에서 하나를 뽑아요.',
       fields: [
         ...(type === 'versus' ? [versusBanner()] : []),
-        ...(candidates.length ? [drawList(candidates)] : [])
+        drawList(candidates)
       ],
-      flip: false, confirm: '추첨', cancel: candidates.length ? '건너뛰기' : '보드로 돌아가기',
-      apply: candidates.length ? () => {
+      flip: false, confirm: '추첨', cancel: '건너뛰기',
+      apply: () => {
         const [winner] = candidates[Math.floor(Math.random() * candidates.length)];
         pending.activity = winner;
         persist();
         return presentDraw(candidates, winner, tileTypes[type][0] + ' 추첨', tileActivities[type][winner][1]);
-      } : undefined,
+      },
       onCancel: () => settleTile(tileTypes[type][0] + ' 건너뜀')
     });
-    if (candidates.length) card.classList.add('draw-card');
+    card.classList.add('draw-card');
   }
 
   function showEvent(title, instructions, effectKey) {
@@ -696,7 +686,7 @@
           placeTeam(opponent, position);
         }
         if (needsOpponent) message += ' · 대상 ' + teamName(opponent);
-        settleTile(message, true);
+        settleTile(message);
       }, onCancel:() => settleTile('이벤트 건너뜀')});
   }
 
@@ -728,7 +718,7 @@
         confirm:'결과 반영', apply:values => {
           if (values.get('outcome') === 'fail') {
             returnToRollOrigin(title + ' 실패');
-          } else settleTile(title + ' 성공', true);
+          } else settleTile(title + ' 성공');
         }, onCancel:() => settleTile('미션 건너뜀')});
       return;
     }
@@ -757,7 +747,7 @@
             const outcome = values.get('outcome');
             if (!outcome) { showPending(); return; }
             if (outcome === 'lose') returnToRollOrigin(title + ' 패배');
-            else settleTile(title + ' 승리', true);
+            else settleTile(title + ' 승리');
           },
           onCancel:() => settleTile('VS 건너뜀')});
       }
@@ -853,9 +843,7 @@
   function undo(kind) {
     const index = history.findLastIndex(entry => entry.kind === kind);
     if (index < 0) return;
-    const played = state.playedActivities ?? [];
     state = history[index].state;
-    state.playedActivities = [...new Set([...(state.playedActivities ?? []), ...played])];
     history = history.slice(0,index);
     positions = state.teams.map(team => team.position);
     settingsDialog.close();

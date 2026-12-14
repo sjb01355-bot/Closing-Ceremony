@@ -23,7 +23,7 @@ function newParty(settings = {music: 0, sound: 45, muted: false}) {
   return {
     version: 2, turn: 0, order: [0, 1, 2, 3, 4, 5], round: 1,
     phase: 'ready', pending: null, winner: null, paused: false, started: false,
-    settings, playedActivities: [], teams: Array.from({length: 6}, () => ({position: 0, skip: false})), log: []
+    settings, teams: Array.from({length: 6}, () => ({position: 0, skip: false})), log: []
   };
 }
 
@@ -69,7 +69,3 @@ const tileActivities = {
     ['자리 교환', '원하는 다른 팀 한 곳을 골라 서로 위치를 바꿔요.', 'swap']
   ]
 };
-
-function activityKey(type, index) {
-  return type + ':' + index;
-}
