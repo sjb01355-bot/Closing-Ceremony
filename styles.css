@@ -37,22 +37,16 @@
   }
   .plane {
     position: absolute;
-    inset: 50% auto auto 50%;
-    width: 67%;
-    aspect-ratio: 1;
+    inset: 0;
     display: grid;
-    grid-template: 1.5fr repeat(calc(var(--rows) - 2), 1fr) 1.5fr / 1.5fr repeat(calc(var(--columns) - 2), 1fr) 1.5fr;
-    gap: 1%;
-    padding: 1%;
-    border-radius: 3%;
-    border: 3px solid #d4b784;
-    transform: translate(-50%, -50%) matrix(.707, .46, -.707, .46, 0, 0);
-    background: #876749;
-    box-shadow: 18px 18px 0 #5c4438, 23px 23px 0 #382e2c, 33px 34px 20px #101d18bc;
+    grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr));
+    gap: clamp(1px, .34cqw, 6px);
+    padding: clamp(2px, .5cqw, 8px);
+    background: #3f5368;
   }
   .cell {
     border: 2px solid #fff7d988;
-    border-radius: 12%;
+    border-radius: clamp(2px, .6cqw, 9px);
     background: linear-gradient(140deg, #ffffff42, transparent 70%), var(--edge);
     box-shadow: 3px 3px 0 #30281c78, inset 0 0 0 3px #32271918;
   }
@@ -64,7 +58,8 @@
   .stage {
     grid-area: 2 / 2 / -2 / -2;
     border: 4px solid #fef4d9;
-    border-radius: 10%;
+    position: relative;
+    border-radius: clamp(3px, 1cqw, 16px);
     box-shadow: inset 0 0 0 3px #eab47e, inset 0 0 20px #edaa9c66;
     background:
       radial-gradient(ellipse at 50% 48%, #fff7cf 0 35%, transparent 72%),
@@ -74,9 +69,9 @@
   .mascot {
     position: absolute;
     left: 50%;
-    bottom: 51%;
-    width: 15%;
-    height: 23%;
+    bottom: 49%;
+    width: 20%;
+    height: 30%;
     object-fit: contain;
     object-position: center bottom;
     transform: translateX(-50%);
@@ -84,7 +79,7 @@
   }
   .center {
     position: absolute;
-    inset: 58% auto auto 50%;
+    inset: 63% auto auto 50%;
     transform: translate(-50%, -50%);
     width: 54%;
     text-align: center;
@@ -378,7 +373,6 @@ dialog summary { cursor: pointer; font-weight: 800; }
   container-type: size;
   border-radius: 12px;
 }
-:is(html:fullscreen body, body.expanded) .plane { width: min(68cqw, 98cqh); }
 :is(html:fullscreen body, body.expanded) .center { width: min(58cqw, 76cqh); }
 :is(html:fullscreen body, body.expanded) h1 { font-size: clamp(1rem, min(7.5cqw, 10cqh), 7rem); }
 :is(html:fullscreen body, body.expanded) #landing { font-size: clamp(.62rem, min(1.65cqw, 3cqh), 1.25rem); }
@@ -403,18 +397,18 @@ dialog summary { cursor: pointer; font-weight: 800; }
 
 /* The decorations live in the stylesheet so older Apps Script templates also show them. */
 .board-decor { display: none; }
-.board::before {
+.stage::before {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    url("party-decor-jump.webp") 11% 8% / 13% auto no-repeat,
-    url("party-decor-question.webp") 27% 4% / 12% auto no-repeat,
-    url("party-decor-coin.webp") 80% 6% / 7% auto no-repeat,
-    url("party-decor-coin.webp") 88% 19% / 5% auto no-repeat,
-    url("party-decor-brick.webp") 7% 88% / 9% auto no-repeat,
-    url("party-decor-mushroom.webp") 88% 86% / 12% auto no-repeat;
+    url("party-decor-jump.webp") 8% 11% / 13% auto no-repeat,
+    url("party-decor-question.webp") 23% 7% / 11% auto no-repeat,
+    url("party-decor-coin.webp") 81% 12% / 7% auto no-repeat,
+    url("party-decor-coin.webp") 91% 24% / 5% auto no-repeat,
+    url("party-decor-brick.webp") 8% 85% / 10% auto no-repeat,
+    url("party-decor-mushroom.webp") 91% 85% / 12% auto no-repeat;
 }
 
 .tile-label { display: grid; gap: .12em; justify-items: center; line-height: .95; }
@@ -604,19 +598,7 @@ body.spectator .board {
   border: 0;
   border-radius: 0;
 }
-body.spectator .board::before { display: none; }
-:is(body.spectator, body.expanded, html:fullscreen body) .plane {
-  grid-template:
-    2.4fr repeat(calc(var(--rows) - 2), 1fr) 2.4fr /
-    2.4fr repeat(calc(var(--columns) - 2), 1fr) 2.4fr;
-}
-body.spectator .plane { width: min(69cqw, 100cqh); }
-@container (aspect-ratio > 1.64) {
-  body.spectator .plane {
-    width: min(55cqw, 100cqh);
-    transform: translate(-50%, -50%) matrix(.89, .46, -.89, .46, 0, 0);
-  }
-}
+body.spectator .stage::before { display: none; }
 :is(body.spectator, body.expanded, html:fullscreen body) .tile-label {
   font-size: clamp(.65rem, min(2.1cqw, 3.1cqh), 2.3rem);
   color: #172237;
@@ -631,3 +613,10 @@ body.spectator .plane { width: min(69cqw, 100cqh); }
 body.spectator #landing { font-size: clamp(.7rem, min(2cqw, 3.15cqh), 1.6rem); }
 body.spectator dialog { width: min(95vw, 860px); font-size: clamp(1.02rem, 2vw, 1.55rem); }
 body.spectator dialog h2 { font-size: clamp(1.5rem, 3.4vw, 3rem); }
+
+@media (max-width: 620px) {
+  .board { aspect-ratio: 1.2; }
+  .tile-label small { font-size: .68em; }
+  .tile-label.occupied > small { display: none; }
+  :is(body.spectator, body.expanded, html:fullscreen body) .tile-label.occupied > small { display: none; }
+}

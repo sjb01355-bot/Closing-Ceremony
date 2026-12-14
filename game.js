@@ -1,12 +1,11 @@
   const rows = 8;
   const columns = 12;
-  const sides = [
-    Array.from({ length: columns - 1 }, (_, index) => [rows, columns - index]),
-    Array.from({ length: rows - 1 }, (_, index) => [rows - index, 1]),
-    Array.from({ length: columns - 1 }, (_, index) => [1, index + 1]),
-    Array.from({ length: rows - 1 }, (_, index) => [index + 1, columns])
+  const path = [
+    ...Array.from({length: rows - 1}, (_, index) => [index + 1, 1]),
+    ...Array.from({length: columns - 1}, (_, index) => [rows, index + 1]),
+    ...Array.from({length: rows - 1}, (_, index) => [rows - index, columns]),
+    ...Array.from({length: columns - 1}, (_, index) => [1, columns - index])
   ];
-  const path = sides.flat();
   const teamColors = ['#c72c32', '#ba4d0c', '#806000', '#287a3b', '#155dba', '#7941ac'];
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const restored = readParty();
@@ -138,14 +137,12 @@
         const twoRows = group.length > columns;
         const rowSize = upperRow ? columns : group.length - columns;
         const column = index % columns;
-        const tile = cells[position];
-        const slope = (tile.offsetWidth - tile.offsetHeight) / (tile.offsetWidth + tile.offsetHeight);
         const chipSize = projection
-          ? Math.min(width * .205, height * (twoRows ? .31 : .38))
+          ? Math.min(width * .25, height * (twoRows ? .29 : .38))
           : Math.min(width * .2, height * (twoRows ? .27 : .32));
-        const pieceWidth = height * (projection ? .48 : .38);
-        const offsetY = height * (twoRows ? (upperRow ? -.25 : (projection ? .07 : .035)) : -.12);
-        const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12 + offsetY * slope * 1.5;
+        const pieceWidth = Math.min(width * .5, height * (projection ? .48 : .38));
+        const offsetY = height * (twoRows ? (upperRow ? -.27 : .055) : -.12);
+        const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12;
         const isCurrent = team === state.turn && state.phase !== 'finished';
         const piece = pieces[team];
         piece.hidden = grouped;
