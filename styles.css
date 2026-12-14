@@ -46,7 +46,11 @@
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr));
+    --edge-row: 1.65fr;
+    --edge-column: 2.32fr;
+    grid-template:
+      minmax(0, var(--edge-row)) repeat(calc(var(--rows) - 2), minmax(0, 1fr)) minmax(0, var(--edge-row)) /
+      minmax(0, var(--edge-column)) repeat(calc(var(--columns) - 2), minmax(0, 1fr)) minmax(0, var(--edge-column));
     gap: clamp(1px, .34cqw, 6px);
     padding: clamp(2px, .5cqw, 8px);
     background: #3f5368;
@@ -630,5 +634,6 @@ body.spectator dialog h2 { font-size: clamp(1.5rem, 3.4vw, 3rem); }
 
 @media (max-width: 620px) {
   .board { aspect-ratio: 1.2; }
+  .plane { --edge-row: 1.35fr; --edge-column: 1.65fr; }
   .tile-label.occupied > small { display: none; }
 }

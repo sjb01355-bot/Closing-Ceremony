@@ -146,10 +146,10 @@
         const rowSize = upperRow ? columns : group.length - columns;
         const column = index % columns;
         const chipSize = projection
-          ? Math.min(width * .25, height * (twoRows ? .245 : .34))
-          : Math.min(width * .2, height * (twoRows ? .235 : .31));
-        const pieceWidth = Math.min(width * .5, height * (projection ? .41 : .36));
-        const offsetY = height * (twoRows ? (upperRow ? -.35 : -.095) : -.20);
+          ? Math.min(width * .26, height * (twoRows ? .25 : .38))
+          : Math.min(width * .24, height * (twoRows ? .245 : .35));
+        const pieceWidth = Math.min(width * .55, height * (projection ? .47 : .43));
+        const offsetY = height * (twoRows ? (upperRow ? -.34 : -.08) : -.21);
         const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12;
         const isCurrent = team === state.turn && state.phase !== 'finished';
         const piece = pieces[team];
