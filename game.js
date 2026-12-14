@@ -262,7 +262,13 @@
       if (positions[team] === path.length) positions[team] = 0;
       renderBoard();
       if (!reduceMotion.matches && !skipAnimation) {
-        pieces[team].animate([{translate: '0 0'}, {translate: '0 -14px'}, {translate: '0 0'}], {duration: 155});
+        const token = pieces[team].hidden ? teamMarkers[team] : pieces[team];
+        token.animate([
+          {translate:'0 0', scale:'1.03 .96'},
+          {translate:'0 -14px', scale:'.98 1.04', offset:.45},
+          {translate:'0 0', scale:'1.12 .88', offset:.82},
+          {translate:'0 0', scale:'1'}
+        ], {duration:160});
         partyAudio.play('step');
       }
       await beat(165);
@@ -596,7 +602,7 @@
       showCard({
         icon:'🏝️', title:teamName(state.turn) + ' 무인도 도착',
         description:'다음 차례에는 주사위를 던지지 않고 한 번 쉬어요.',
-        fields:[islandArt()], confirm:'확인', cancel:'닫기',
+        fields:[islandArt()], flip:false, confirm:'확인', cancel:'닫기',
         apply:() => settleTile('무인도 · 다음 차례 1회 쉼'),
         onCancel:() => settleTile('무인도 · 다음 차례 1회 쉼')
       });
@@ -650,12 +656,28 @@
       slot.className = 'podium-slot';
       slot.dataset.rank = '1';
       const figure = document.createElement('img');
-      figure.src = pieces[winner].src;
+      figure.src = 'party-decor-jump.webp';
+      figure.className = 'winner-figure';
       figure.alt = '';
       const label = document.createElement('strong');
       label.textContent = '★ 가장 먼저 도착';
-      slot.append(figure,label);
-      podium.append(slot);
+      const crown = document.createElement('span');
+      crown.className = 'winner-crown';
+      crown.setAttribute('aria-hidden','true');
+      crown.textContent = '👑';
+      slot.append(crown, figure, label);
+      const confetti = document.createElement('div');
+      confetti.className = 'winner-confetti';
+      confetti.setAttribute('aria-hidden','true');
+      for (let index = 0; index < 24; index++) {
+        const strip = document.createElement('span');
+        strip.style.setProperty('--x', (index % 12 - 5.5) * 7 + '%');
+        strip.style.setProperty('--twist', index * 42 + 'deg');
+        strip.style.setProperty('--delay', index % 7 * 35 + 'ms');
+        strip.style.backgroundColor = teamColors[index % teamColors.length];
+        confetti.append(strip);
+      }
+      podium.append(confetti,slot);
     }
     results.showModal();
   }

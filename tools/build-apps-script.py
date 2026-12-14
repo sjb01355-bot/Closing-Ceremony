@@ -34,7 +34,8 @@ sprite_source = "piece.src = 'party-piece-' + (team + 1) + '.webp';"
 if sprite_source not in logic:
     raise ValueError("Missing sprite source")
 logic = logic.replace(sprite_source, "piece.src = pieceImages[team];")
-logic = logic.replace("'party-island.webp'", json.dumps(data_url("party-island.webp", "image/webp")))
+for name in ("party-island.webp", "party-decor-jump.webp"):
+    logic = logic.replace(f"'{name}'", json.dumps(data_url(name, "image/webp")))
 pieces = [data_url(f"party-piece-{team}.webp", "image/webp") for team in range(1, 7)]
 versus = [data_url(f"party-vs-{team}.webp", "image/webp") for team in range(1, 7)]
 versus_source = "image.src = 'party-vs-' + (team + 1) + '.webp';"
