@@ -26,7 +26,8 @@ html = re.sub(r'src="(party-[a-z-]+\.webp)"',
 
 css = (ROOT / "styles.css").read_text()
 css = css.replace("party-title.woff", data_url("party-title.woff", "font/woff"))
-css = css.replace("party-sky.webp", data_url("party-sky.webp", "image/webp"))
+css = re.sub(r'url\("(party-[a-z-]+\.webp)"\)',
+             lambda match: f'url("{data_url(match[1], "image/webp")}")', css)
 
 logic = "\n".join((ROOT / name).read_text() for name in sources)
 sprite_source = "piece.src = 'party-piece-' + (team + 1) + '.webp';"

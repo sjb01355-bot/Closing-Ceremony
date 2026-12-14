@@ -387,18 +387,18 @@ dialog summary { cursor: pointer; font-weight: 800; }
   .effect[data-type="roulette"] strong { animation: none; }
 }
 
-.board-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.board-decor img {
+/* The decorations live in the stylesheet so older Apps Script templates also show them. */
+.board-decor { display: none; }
+.board::before {
+  content: "";
   position: absolute;
-  width: var(--decor-size);
-  max-height: 17%;
-  object-fit: contain;
-  transform: translate(-50%, -50%) rotate(var(--decor-tilt, 0deg));
-  filter: drop-shadow(0 .62cqw .43cqw #27546b49);
+  inset: 0;
+  pointer-events: none;
+  background:
+    url("party-decor-jump.webp") 11% 8% / 13% auto no-repeat,
+    url("party-decor-question.webp") 27% 4% / 12% auto no-repeat,
+    url("party-decor-coin.webp") 80% 6% / 7% auto no-repeat,
+    url("party-decor-coin.webp") 88% 19% / 5% auto no-repeat,
+    url("party-decor-brick.webp") 7% 88% / 9% auto no-repeat,
+    url("party-decor-mushroom.webp") 88% 86% / 12% auto no-repeat;
 }
-.decor-question { left: 30%; top: 13%; --decor-size: 12%; --decor-tilt: -11deg; }
-.decor-coin-main { left: 78%; top: 13%; --decor-size: 7%; --decor-tilt: 14deg; }
-.decor-coin-small { left: 86%; top: 22%; --decor-size: 5%; --decor-tilt: -19deg; }
-.decor-brick { left: 11%; top: 83%; --decor-size: 9%; --decor-tilt: -8deg; }
-.board-decor .decor-jump { left: 16%; top: 17%; --decor-size: 15%; max-height: 25%; }
-.decor-mushroom { left: 83%; top: 79%; --decor-size: 12%; --decor-tilt: 10deg; }
