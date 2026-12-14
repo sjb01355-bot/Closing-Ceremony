@@ -557,17 +557,22 @@ const partyAudio = (() => {
     state.teams[team].position = positions[team] = position;
   }
 
-  async function presentDraw(candidates, winner, title) {
-    const winnerIndex = candidates.findIndex(([value]) => value === winner);
+  function drawList(candidates) {
     const list = document.createElement('ul');
     list.className = 'draw-options';
     list.setAttribute('aria-label', '추첨 후보');
-    const options = candidates.map(([, label]) => {
+    for (const [, label] of candidates) {
       const row = document.createElement('li');
       row.textContent = label;
       list.append(row);
-      return row;
-    });
+    }
+    return list;
+  }
+
+  async function presentDraw(candidates, winner, title, instructions = '') {
+    const winnerIndex = candidates.findIndex(([value]) => value === winner);
+    const list = drawList(candidates);
+    const options = Array.from(list.children);
     moving = true;
     skipAnimation = false;
     render();
@@ -592,8 +597,15 @@ const partyAudio = (() => {
     moving = false;
     partyAudio.play('star');
     render();
+    const fields = [list];
+    if (instructions) {
+      const rule = document.createElement('p');
+      rule.className = 'draw-instructions';
+      rule.textContent = instructions;
+      fields.push(rule);
+    }
     showCard({
-      icon:'✨', title, description:'당첨 · ' + candidates[winnerIndex][1], fields:[list],
+      icon:'✨', title, description:'당첨 · ' + candidates[winnerIndex][1], fields,
       flip:false, confirm:'결과 확인', cancel:'건너뛰기', apply:showPending,
       onCancel:() => settleTile('추첨 결과 건너뜀')
     });
@@ -607,8 +619,7 @@ const partyAudio = (() => {
     list.scrollTop += rowBounds.top - listBounds.top - (listBounds.height - rowBounds.height) / 2;
   }
 
-  function drawTile() {
-    const candidates = randomTileTypes.map(type => [type, tileTypes[type][0]]);
+  function drawTile(candidates) {
     const [winner] = candidates[Math.floor(Math.random() * candidates.length)];
     state.pending.result = winner;
     persist();
@@ -625,22 +636,27 @@ const partyAudio = (() => {
       title: tileTypes[type][0] + ' 추첨',
       description: candidates.length ? '남은 후보 ' + candidates.length + '개 중에서 하나를 뽑아요.'
         : '이번 게임에 남은 후보가 없어요.',
-      confirm: '추첨', cancel: candidates.length ? '건너뛰기' : '보드로 돌아가기',
+      fields: candidates.length ? [drawList(candidates)] : [],
+      flip: false, confirm: '추첨', cancel: candidates.length ? '건너뛰기' : '보드로 돌아가기',
       apply: candidates.length ? () => {
         const [winner] = candidates[Math.floor(Math.random() * candidates.length)];
         pending.activity = winner;
         persist();
-        return presentDraw(candidates, winner, tileTypes[type][0] + ' 추첨');
+        return presentDraw(candidates, winner, tileTypes[type][0] + ' 추첨', tileActivities[type][winner][1]);
       } : undefined,
       onCancel: () => settleTile(tileTypes[type][0] + ' 건너뜀')
     });
+    if (candidates.length) card.classList.add('draw-card');
   }
 
   function showPending() {
     const pending = state.pending;
     if (pending.type === 'random' && !pending.result) {
-      showCard({icon:'🎲', title:'랜덤 칸', description:'미션·VS·이벤트·무인도·꽝 중에서 하나를 뽑아요.',
-        confirm:'추첨', apply:drawTile, onCancel:() => settleTile('랜덤 칸 건너뜀')});
+      const candidates = randomTileTypes.map(type => [type, tileTypes[type][0]]);
+      showCard({icon:'🎲', title:'랜덤 칸 추첨', description:'후보 중에서 하나를 뽑아요.',
+        fields:[drawList(candidates)], flip:false, confirm:'추첨', apply:() => drawTile(candidates),
+        onCancel:() => settleTile('랜덤 칸 건너뜀')});
+      card.classList.add('draw-card');
       return;
     }
     const type = pending.result ?? pending.type;

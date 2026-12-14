@@ -468,4 +468,15 @@ dialog summary { cursor: pointer; font-weight: 800; }
 
 .draw-options { max-height: min(48dvh, 388px); overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
 #card-description { overflow-wrap: anywhere; line-height: 1.55; }
+
+.draw-instructions {
+  margin: .8rem 0 0;
+  padding: .65rem .85rem;
+  border-radius: 9px;
+  background: #e9f6ff;
+  color: #143552;
+  font-size: clamp(.92rem, 2vw, 1.18rem);
+  line-height: 1.5;
+}
+.draw-options:has(+ .draw-instructions) { max-height: min(36dvh, 300px); }
 </style>
