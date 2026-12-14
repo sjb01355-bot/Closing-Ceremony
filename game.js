@@ -302,6 +302,8 @@
     } else if (type === 'island') {
       state.teams[team].skip = true;
       record(teamName(team) + ' · 무인도 · 다음 차례 1회 쉼');
+      state.pending = {type: 'island'};
+      state.phase = 'pending';
     } else if (['mission','versus','event','random'].includes(type)) {
       state.pending = {type};
       state.phase = 'pending';
@@ -466,6 +468,49 @@
     return presentDraw(candidates, winner, '랜덤 칸 추첨');
   }
 
+  function versusBanner(opponent) {
+    const banner = document.createElement('div');
+    banner.className = 'versus-banner';
+    const teams = [state.turn, opponent];
+    banner.style.setProperty('--left-team', teamColors[state.turn]);
+    banner.style.setProperty('--right-team', opponent === undefined ? '#425a8a' : teamColors[opponent]);
+    teams.forEach((team, index) => {
+      if (index) {
+        const vs = document.createElement('strong');
+        vs.className = 'versus-symbol';
+        vs.textContent = 'VS';
+        banner.append(vs);
+      }
+      const figure = document.createElement('div');
+      figure.className = 'versus-side';
+      if (team === undefined) {
+        const question = document.createElement('span');
+        question.className = 'versus-question';
+        question.textContent = '?';
+        question.setAttribute('aria-hidden','true');
+        figure.append(question);
+      } else {
+        const image = document.createElement('img');
+        image.src = pieces[team].src;
+        image.alt = '';
+        figure.append(image);
+      }
+      const name = document.createElement('strong');
+      name.textContent = team === undefined ? '상대 팀 미정' : teamName(team);
+      figure.append(name);
+      banner.append(figure);
+    });
+    return banner;
+  }
+
+  function islandArt() {
+    const image = document.createElement('img');
+    image.className = 'island-art';
+    image.src = 'party-island.webp';
+    image.alt = '야자수 아래 작은 섬에 앉아 있는 어우리';
+    return image;
+  }
+
   function chooseActivity(pending, type) {
     const used = new Set(state.playedActivities ?? []);
     const candidates = tileActivities[type]
@@ -476,7 +521,10 @@
       title: tileTypes[type][0] + ' 추첨',
       description: candidates.length ? '남은 후보 ' + candidates.length + '개 중에서 하나를 뽑아요.'
         : '이번 게임에 남은 후보가 없어요.',
-      fields: candidates.length ? [drawList(candidates)] : [],
+      fields: [
+        ...(type === 'versus' ? [versusBanner()] : []),
+        ...(candidates.length ? [drawList(candidates)] : [])
+      ],
       flip: false, confirm: '추첨', cancel: candidates.length ? '건너뛰기' : '보드로 돌아가기',
       apply: candidates.length ? () => {
         const [winner] = candidates[Math.floor(Math.random() * candidates.length)];
@@ -520,7 +568,7 @@
     if (type === 'versus') {
       if (pending.opponent === undefined) {
         showCard({icon:'⚔️', title, description:instructions,
-          fields:[field('상대 팀','opponent',[['random','랜덤'],...teamOptions.filter(([index]) => index !== state.turn)])],
+          fields:[versusBanner(),field('상대 팀','opponent',[['random','랜덤'],...teamOptions.filter(([index]) => index !== state.turn)])],
           confirm:'상대 확정', apply: values => {
             const selection = values.get('opponent');
             const opponents = teamOptions.filter(([index]) => index !== state.turn);
@@ -536,17 +584,29 @@
           }, onCancel:() => settleTile('VS 건너뜀')});
       } else {
         showCard({icon:'⚔️', title, description:teamName(state.turn) + ' vs ' + teamName(pending.opponent) + ' · ' + instructions,
-          confirm:'대결 완료', apply:() => settleTile(teamName(pending.opponent) + '과 ' + title + ' 완료', true),
+          fields:[versusBanner(pending.opponent)], confirm:'대결 완료', apply:() => settleTile(teamName(pending.opponent) + '과 ' + title + ' 완료', true),
           onCancel:() => settleTile('VS 건너뜀')});
       }
       return;
     }
-    const descriptions = {event:instructions, island:'다음 차례를 한 번 쉬어요.', blank:'아무 일도 일어나지 않아요.'};
+    if (type === 'island') {
+      state.teams[state.turn].skip = true;
+      persist();
+      render();
+      showCard({
+        icon:'🏝️', title:teamName(state.turn) + ' 무인도 도착',
+        description:'다음 차례에는 주사위를 던지지 않고 한 번 쉬어요.',
+        fields:[islandArt()], confirm:'확인', cancel:'닫기',
+        apply:() => settleTile('무인도 · 다음 차례 1회 쉼'),
+        onCancel:() => settleTile('무인도 · 다음 차례 1회 쉼')
+      });
+      return;
+    }
+    const descriptions = {event:instructions, blank:'아무 일도 일어나지 않아요.'};
     const apply = () => {
-      if (type === 'island') state.teams[state.turn].skip = true;
       settleTile(type === 'event' ? title + ' 확인' : descriptions[type], type === 'event');
     };
-    showCard({icon:type === 'island' ? '🏝️' : type === 'event' ? '🎉' : '➖', title,
+    showCard({icon:type === 'event' ? '🎉' : '➖', title,
       description:descriptions[type], confirm:type === 'event' ? '진행자 확인' : '확인', cancel:'건너뛰기', apply,
       onCancel:() => settleTile(tileTypes[type][0] + ' 건너뜀')});
   }
