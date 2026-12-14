@@ -337,7 +337,8 @@
   }
 
 
-  function showCard({icon, title, description = '', fields = [], confirm = '적용', cancel = '취소', apply, onCancel}) {
+  function showCard({icon, title, description = '', fields = [], confirm = '적용', cancel = '취소', apply, onCancel, flip = true}) {
+    card.classList.remove('draw-card', 'draw-running');
     $('card-icon').textContent = icon;
     $('card-title').textContent = title;
     $('card-description').textContent = description;
@@ -348,7 +349,7 @@
     applyCard = apply;
     cancelCard = onCancel;
     if (!card.open) card.showModal();
-    if (!reduceMotion.matches) {
+    if (flip && !reduceMotion.matches) {
       card.animate([{transform: 'perspective(700px) rotateY(-65deg)', opacity: .4},
         {transform: 'perspective(700px) rotateY(0)', opacity: 1}], {duration: 260});
     }
@@ -366,6 +367,10 @@
 
   function cancelCurrentCard() {
     const cancel = cancelCard;
+    if (card.classList.contains('draw-running')) {
+      cancel?.();
+      return;
+    }
     card.close();
     cancel?.();
   }
@@ -386,22 +391,54 @@
     state.teams[team].position = positions[team] = position;
   }
 
-  async function drawTile() {
-    state.pending.result = randomTile();
-    persist();
+  async function presentDraw(candidates, winner, title) {
+    const winnerIndex = candidates.findIndex(([value]) => value === winner);
+    const list = document.createElement('ul');
+    list.className = 'draw-options';
+    list.setAttribute('aria-label', '추첨 후보');
+    const options = candidates.map(([, label]) => {
+      const row = document.createElement('li');
+      row.textContent = label;
+      list.append(row);
+      return row;
+    });
     moving = true;
     skipAnimation = false;
     render();
-    const previews = ['mission','versus','event','island','blank'];
-    for (const type of previews) {
+    showCard({
+      icon:'🎲', title, description:'후보를 뽑고 있어요.', fields:[list],
+      flip:false, cancel:'연출 넘기기', onCancel:() => { skipAnimation = true; wake?.(); }
+    });
+    card.classList.add('draw-card', 'draw-running');
+    const delays = [58, 58, 62, 68, 75, 83, 96, 110, 129, 155, 185, 230, 295];
+    for (const [step, ms] of delays.entries()) {
       if (skipAnimation || reduceMotion.matches) break;
-      cue('🎲', tileTypes[type][0], 'roulette', 0);
-      await beat(130);
+      const active = (winnerIndex - delays.length + step + 1 + options.length * delays.length) % options.length;
+      options.forEach((row,index) => row.classList.toggle('draw-active', index === active));
+      partyAudio.play('step');
+      await beat(ms);
     }
+    options.forEach((row,index) => {
+      row.classList.remove('draw-active');
+      row.classList.toggle('draw-winner', index === winnerIndex);
+    });
     moving = false;
-    hideCue();
+    partyAudio.play('star');
     render();
-    showPending();
+    showCard({
+      icon:'✨', title, description:'당첨 · ' + candidates[winnerIndex][1], fields:[list],
+      flip:false, confirm:'결과 확인', cancel:'건너뛰기', apply:showPending,
+      onCancel:() => settleTile('추첨 결과 건너뜀')
+    });
+    card.classList.add('draw-card');
+  }
+
+  function drawTile() {
+    const candidates = randomTileTypes.map(type => [type, tileTypes[type][0]]);
+    const [winner] = candidates[Math.floor(Math.random() * candidates.length)];
+    state.pending.result = winner;
+    persist();
+    return presentDraw(candidates, winner, '랜덤 칸 추첨');
   }
 
   function showPending() {
@@ -431,7 +468,13 @@
           confirm:'상대 확정', apply: values => {
             const selection = values.get('opponent');
             const opponents = teamOptions.filter(([index]) => index !== state.turn);
-            pending.opponent = selection === 'random' ? opponents[Math.floor(Math.random() * opponents.length)][0] : Number(selection);
+            if (selection === 'random') {
+              const [winner] = opponents[Math.floor(Math.random() * opponents.length)];
+              pending.opponent = winner;
+              persist();
+              return presentDraw(opponents, winner, 'VS 상대 팀 추첨');
+            }
+            pending.opponent = Number(selection);
             persist();
             showPending();
           }, onCancel:() => settleTile('VS 건너뜀')});

@@ -428,4 +428,41 @@ dialog summary { cursor: pointer; font-weight: 800; }
 .tile-guide { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; }
 .tile-guide dt { font-weight: 850; }
 .tile-guide dd { margin: 0; }
+
+#card.draw-card {
+  width: min(92vw, 720px);
+  border-color: #83d9fd;
+  background: linear-gradient(150deg, #143b60, #164b59);
+  color: #f7fcff;
+  box-shadow: 0 22px 70px #061d36ad;
+}
+#card.draw-card::backdrop { background: #122e48a6; backdrop-filter: blur(4px); }
+#card.draw-card h2 { font-size: clamp(1.55rem, 4vw, 2.65rem); }
+#card.draw-card #card-description { font-weight: 750; }
+#card.draw-card #card-fields { display: block; }
+.draw-options {
+  display: grid;
+  gap: clamp(5px, 1vh, 10px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.draw-options li {
+  display: grid;
+  place-items: center;
+  min-height: clamp(38px, 6.5vh, 61px);
+  padding: .25em .75em;
+  border: 2px solid #a2d5ea40;
+  border-radius: 10px;
+  background: #081f35a8;
+  font-size: clamp(1.06rem, 2.9vw, 1.6rem);
+  font-weight: 850;
+}
+.draw-options .draw-active { border-color: #b6ebff; background: #e9faff; color: #173858; }
+.draw-options .draw-winner {
+  border-color: #fff4bc;
+  background: #ffde76;
+  color: #30224b;
+  box-shadow: 0 0 18px #ffe78b8c;
+}
 </style>

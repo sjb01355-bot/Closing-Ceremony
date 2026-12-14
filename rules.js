@@ -28,7 +28,4 @@ function newParty(settings = {music: 0, sound: 45, muted: false}) {
   };
 }
 
-function randomTile() {
-  const pool = ['mission', 'versus', 'event', 'island', 'blank'];
-  return pool[Math.floor(Math.random() * pool.length)];
-}
+const randomTileTypes = ['mission', 'versus', 'event', 'island', 'blank'];
