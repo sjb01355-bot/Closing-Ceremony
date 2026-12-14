@@ -1,0 +1,39 @@
+"""Generate Google Apps Script HTML files from the web app sources."""
+from base64 import b64encode
+from pathlib import Path
+import json
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "apps-script"
+
+def data_url(name, mime):
+    content = b64encode((ROOT / name).read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{content}"
+
+html = (ROOT / "index.html").read_text()
+html = html.replace('<meta name="viewport" content="width=device-width, initial-scale=1">\n', "")
+html = html.replace('<link rel="stylesheet" href="styles.css">', "<?!= include_('Styles'); ?>")
+sources = ["rules.js", "storage.js", "audio.js", "game.js"]
+for name in sources:
+    entry = f'<script src="{name}" defer></script>\n'
+    if entry not in html:
+        raise ValueError(f"Missing script entry for {name}")
+    html = html.replace(entry, "")
+html = html.replace("</body>", "<?!= include_('Game'); ?>\n</body>")
+html = html.replace('src="party-mascot.webp"', f'src="{data_url("party-mascot.webp", "image/webp")}"')
+
+css = (ROOT / "styles.css").read_text()
+css = css.replace("party-title.woff", data_url("party-title.woff", "font/woff"))
+css = css.replace("party-sky.webp", data_url("party-sky.webp", "image/webp"))
+
+logic = "\n".join((ROOT / name).read_text() for name in sources)
+sprite_source = "piece.src = 'party-piece-' + (team + 1) + '.webp';"
+if sprite_source not in logic:
+    raise ValueError("Missing sprite source")
+logic = logic.replace(sprite_source, "piece.src = pieceImages[team];")
+pieces = [data_url(f"party-piece-{team}.webp", "image/webp") for team in range(1, 7)]
+(OUTPUT / "Index.html").write_text(html)
+(OUTPUT / "Styles.html").write_text(f"<style>\n{css}</style>\n")
+(OUTPUT / "Game.html").write_text(
+    "<script>\nconst pieceImages = " + json.dumps(pieces, indent=2) + ";\n" + logic + "</script>\n"
+)
