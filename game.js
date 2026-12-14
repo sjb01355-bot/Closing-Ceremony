@@ -838,12 +838,37 @@
 
   $('help').addEventListener('click', () => $('instructions').showModal());
   $('instructions-close').addEventListener('click', () => $('instructions').close());
+  if (!$('board-poster')) {
+    const image = document.createElement('img');
+    image.id = 'board-poster';
+    image.alt = '양장복 파티 행사 포스터';
+    image.hidden = true;
+    plane.querySelector('.stage').append(image);
+  }
+  if (!$('poster-file')) {
+    const fields = document.createElement('fieldset');
+    fields.className = 'poster-settings';
+    fields.innerHTML = `<legend>중앙 포스터</legend>
+      <label>이미지 선택<input id="poster-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"></label>
+      <p id="poster-status" role="status">선택하면 바로 적용돼요. 이 브라우저에 저장됩니다.</p>
+      <button id="poster-remove" type="button" hidden>기존 배경으로 돌아가기</button>`;
+    $('corrections').before(fields);
+  }
+
   const poster = $('board-poster');
   const posterFile = $('poster-file');
   const posterStatus = $('poster-status');
   const posterRemove = $('poster-remove');
   const posterStorage = 'yangjangbok-center-poster';
-  const posterTypes = ['image/png', 'image/jpeg', 'image/webp'];
+
+  async function posterMime(file) {
+    const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    if ([137,80,78,71,13,10,26,10].every((value, index) => bytes[index] === value)) return 'image/png';
+    if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
+    if (String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
+        String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return 'image/webp';
+    throw Error('Unsupported poster image');
+  }
 
   async function applyPoster(source) {
     const preview = new Image();
@@ -856,11 +881,12 @@
   }
 
   async function readPoster(file) {
+    const mime = await posterMime(file);
     const data = await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
       reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
+      reader.readAsDataURL(file.slice(0, file.size, mime));
     });
     if (file.size <= 1400000) return data;
     const image = new Image();
@@ -878,8 +904,8 @@
     const file = posterFile.files[0];
     if (!file) return;
     posterFile.disabled = posterRemove.disabled = true;
+    posterStatus.textContent = '포스터를 불러오는 중이에요.';
     try {
-      if (!posterTypes.includes(file.type)) throw Error('Unsupported poster image');
       const source = await readPoster(file);
       await applyPoster(source);
       try {
