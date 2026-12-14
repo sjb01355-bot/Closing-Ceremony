@@ -386,3 +386,18 @@ dialog summary { cursor: pointer; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   .effect[data-type="roulette"] strong { animation: none; }
 }
+
+.board-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.board-decor img {
+  position: absolute;
+  width: var(--decor-size);
+  max-height: 17%;
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(var(--decor-tilt, 0deg));
+  filter: drop-shadow(0 .62cqw .43cqw #27546b49);
+}
+.decor-question { left: 18%; top: 16%; --decor-size: 12%; --decor-tilt: -11deg; }
+.decor-coin-main { left: 78%; top: 13%; --decor-size: 7%; --decor-tilt: 14deg; }
+.decor-coin-small { left: 86%; top: 22%; --decor-size: 5%; --decor-tilt: -19deg; }
+.decor-brick { left: 18%; top: 79%; --decor-size: 11%; --decor-tilt: -8deg; }
+.decor-mushroom { left: 83%; top: 79%; --decor-size: 12%; --decor-tilt: 10deg; }

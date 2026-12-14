@@ -2,6 +2,7 @@
 from base64 import b64encode
 from pathlib import Path
 import json
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "apps-script"
@@ -20,7 +21,8 @@ for name in sources:
         raise ValueError(f"Missing script entry for {name}")
     html = html.replace(entry, "")
 html = html.replace("</body>", "<?!= include_('Game'); ?>\n</body>")
-html = html.replace('src="party-mascot.webp"', f'src="{data_url("party-mascot.webp", "image/webp")}"')
+html = re.sub(r'src="(party-[a-z-]+\.webp)"',
+              lambda match: f'src="{data_url(match[1], "image/webp")}"', html)
 
 css = (ROOT / "styles.css").read_text()
 css = css.replace("party-title.woff", data_url("party-title.woff", "font/woff"))
