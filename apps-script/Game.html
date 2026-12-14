@@ -218,7 +218,11 @@ const partyAudio = (() => {
     preview.alt = '';
     figure.append(preview);
     const teamText = document.createElement('span');
-    teamText.textContent = (team + 1) + '팀';
+    const identity = document.createElement('strong');
+    identity.className = 'team-identity';
+    identity.style.setProperty('--team-color', teamColors[team]);
+    identity.textContent = (team + 1) + '팀';
+    teamText.append(identity);
     const location = document.createElement('span');
     location.className = 'team-location';
     teamText.append(location);
@@ -244,32 +248,35 @@ const partyAudio = (() => {
       label.classList.toggle('occupied', group.length > 0);
       place(label, x, y + (group.length ? height * .29 : 0));
       group.forEach((team, index) => {
+        const grouped = group.length > 1;
         const columns = Math.min(group.length, 3);
         const upperRow = index < columns;
         const twoRows = group.length > columns;
         const rowSize = upperRow ? columns : group.length - columns;
         const column = index % columns;
-        const pieceWidth = group.length === 1
-          ? height * .33
-          : Math.min(width * .135, height * (position === 0 ? .165 : .14));
-        const offsetY = height * (twoRows ? (upperRow ? -.15 : .065) : -.10);
         const tile = cells[position];
         const slope = (tile.offsetWidth - tile.offsetHeight) / (tile.offsetWidth + tile.offsetHeight);
-        const offsetX = (column - (rowSize - 1) / 2) * pieceWidth * 1.13
-          + offsetY * slope * 1.5;
-        pieces[team].style.width = pieceWidth + 'px';
-        place(pieces[team], x + offsetX, y + offsetY);
-        pieces[team].classList.toggle('active', state.turn === team);
+        const chipSize = Math.min(width * .2, height * (twoRows ? .27 : .32));
+        const pieceWidth = height * .38;
+        const offsetY = height * (twoRows ? (upperRow ? -.25 : .035) : -.12);
+        const offsetX = (column - (rowSize - 1) / 2) * chipSize * 1.12 + offsetY * slope * 1.5;
+        const isCurrent = team === state.turn && state.phase !== 'finished';
+        const piece = pieces[team];
+        piece.hidden = grouped;
+        piece.style.width = pieceWidth + 'px';
+        place(piece, x + offsetX, y + offsetY);
+        piece.classList.toggle('active', isCurrent);
         const marker = teamMarkers[team];
-        marker.hidden = false;
-        marker.classList.toggle('marker-current', team === state.turn);
+        marker.classList.toggle('marker-current', isCurrent);
+        marker.style.setProperty('--chip-size', chipSize + 'px');
+        const badgeX = x + offsetX + (grouped ? 0 : pieceWidth * .55);
+        const badgeY = y + offsetY - (grouped ? 0 : pieceWidth * .24);
+        place(marker, badgeX, badgeY);
         if (team === state.turn) {
-          activeHalo.style.width = pieceWidth * 1.15 + 'px';
-          activeHalo.hidden = state.phase === 'finished';
+          activeHalo.hidden = !isCurrent || grouped;
+          activeHalo.style.width = pieceWidth * 1.16 + 'px';
           place(activeHalo, x + offsetX, y + offsetY + pieceWidth * .58);
         }
-        place(marker, x + offsetX, y + offsetY - pieceWidth * .77);
-        marker.style.fontSize = Math.max(5, pieceWidth * .33) + 'px';
       });
     });
   }

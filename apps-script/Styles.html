@@ -199,8 +199,9 @@ progress { width: 84px; accent-color: #2274ad; }
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
-  min-width: 1.25em;
-  height: 1.25em;
+  width: var(--chip-size);
+  height: var(--chip-size);
+  font-size: calc(var(--chip-size) * .7);
   border: 1px solid #fff;
   border-radius: 99px;
   color: #fff;
@@ -316,7 +317,20 @@ dialog summary { cursor: pointer; font-weight: 800; }
   pointer-events: none;
   transition: top 150ms ease-out, left 150ms ease-out;
 }
-.team-marker.marker-current { border-color: #fff1a0; box-shadow: 0 0 4px #ffca2f; }
+.team-marker.marker-current {
+  z-index: 5;
+  border-color: #fff1a0;
+  box-shadow: 0 0 0 2px #302330, 0 0 0 4px #ffd55f;
+}
+.team-identity {
+  display: inline-block;
+  border-radius: .45em;
+  padding: .14em .43em;
+  margin-bottom: .15em;
+  background: var(--team-color);
+  color: #fff;
+  line-height: 1.2;
+}
 @media (prefers-reduced-motion: reduce) { .active-halo { transition: none; } }
 
 #settings textarea {
