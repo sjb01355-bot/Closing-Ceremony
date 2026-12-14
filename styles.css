@@ -403,12 +403,12 @@ dialog summary { cursor: pointer; font-weight: 800; }
   inset: 0;
   pointer-events: none;
   background:
-    url("party-decor-jump.webp") 8% 11% / 13% auto no-repeat,
-    url("party-decor-question.webp") 23% 7% / 11% auto no-repeat,
-    url("party-decor-coin.webp") 81% 12% / 7% auto no-repeat,
-    url("party-decor-coin.webp") 91% 24% / 5% auto no-repeat,
-    url("party-decor-brick.webp") 8% 85% / 10% auto no-repeat,
-    url("party-decor-mushroom.webp") 91% 85% / 12% auto no-repeat;
+    url("party-decor-jump.webp") 12% 13% / min(12%, 17cqh) auto no-repeat,
+    url("party-decor-question.webp") 23% 11% / min(9%, 14cqh) auto no-repeat,
+    url("party-decor-coin.webp") 78% 15% / min(7%, 11cqh) auto no-repeat,
+    url("party-decor-coin.webp") 85% 27% / min(5%, 8cqh) auto no-repeat,
+    url("party-decor-brick.webp") 14% 82% / min(10%, 15cqh) auto no-repeat,
+    url("party-decor-mushroom.webp") 85% 82% / min(12%, 17cqh) auto no-repeat;
 }
 
 .tile-label { display: grid; gap: .12em; justify-items: center; line-height: .95; }
@@ -598,7 +598,6 @@ body.spectator .board {
   border: 0;
   border-radius: 0;
 }
-body.spectator .stage::before { display: none; }
 :is(body.spectator, body.expanded, html:fullscreen body) .tile-label {
   font-size: clamp(.65rem, min(2.1cqw, 3.1cqh), 2.3rem);
   color: #172237;
