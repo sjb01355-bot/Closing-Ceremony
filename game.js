@@ -116,7 +116,7 @@
 
   const rollEffects = {
     doubleRoll: ['더블 찬스', value => value * 2],
-    luckySix: ['럭키 SIX', () => 6],
+    luckySix: ['럭키SIX', () => 6],
     brokenDie: ['고장 난 주사위', () => 1],
     roadblock: ['통행금지', value => value >= 4 ? value : 0]
   };
@@ -655,7 +655,7 @@
   function showEvent(title, instructions, effectKey) {
     const team = state.turn;
     const opponents = teamOptions.filter(([index]) => index !== team);
-    const needsOpponent = ['attack','pull','swap'].includes(effectKey);
+    const needsOpponent = ['pull','swap'].includes(effectKey);
     const diceOptions = Array.from({length: 6}, (_, index) => [index + 1, index + 1]);
     const fields = [];
     if (needsOpponent) fields.push(field('대상 팀','opponent',[['','팀 선택'], ...opponents]));
@@ -683,7 +683,7 @@
         } else if (effectKey === 'reverse') {
           placeTeam(team, Math.max(0, position - Number(values.get('dice'))));
         } else if (effectKey === 'attack') {
-          placeTeam(opponent, Math.max(0, opponentPosition - 1));
+          for (const [index] of opponents) stepBack(index);
         } else if (effectKey === 'pull') {
           placeTeam(opponent, position);
         } else if (effectKey === 'swap') {
